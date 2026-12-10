@@ -83,7 +83,9 @@ class DuoModal extends StatelessWidget {
               ],
             ),
             const SizedBox(height: DuoSpacing.s3),
-            child,
+            Flexible(
+              child: SingleChildScrollView(child: child),
+            ),
             if (actions.isNotEmpty) ...[
               const SizedBox(height: DuoSpacing.s5),
               Wrap(
