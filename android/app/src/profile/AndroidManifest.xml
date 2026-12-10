@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- INTERNET intentionally omitted in profile builds as well to preserve local-only manifest parity. -->
+</manifest>

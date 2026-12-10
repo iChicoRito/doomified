@@ -1,0 +1,43 @@
+# Personal Claude Code files
+.claude/settings.local.json
+CLAUDE.local.md
+# agents-md-kit update files (merge them, then delete)
+*.kit-new
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+.idea/
+*.iml
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/.cxx/
+android/captures/
+android/app/src/main/jniLibs/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Rust & local NDK paths (copy from .cargo/config.toml.example)
+rust/target/
+.cargo/config.toml
+rust/.cargo/config.toml
+
+# Local Graphify cache & generated graph (regenerate with `graphify update .`)
+graphify-out/
+
+# Workspace Dart tooling & signing/env secrets
+bindings/.dart_tool/
+android/key.properties
+*.jks
+*.keystore
+.env
+.env.*

@@ -1,0 +1,42 @@
+name: doomscroll_tracker
+description: "Local-only Android app that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+workspace:
+  - bindings
+
+dependencies:
+  flutter:
+    sdk: flutter
+  doomscroll_bindings:
+    path: bindings
+  flutter_riverpod: ^3.0.0
+  fl_chart: ^1.1.1
+  flutter_animate: ^4.5.2
+  lucide_icons: ^0.257.0
+  flutter_rust_bridge: 2.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Nunito-Black.ttf
+          weight: 900

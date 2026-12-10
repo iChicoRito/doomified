@@ -1,0 +1,12 @@
+name: doomscroll_bindings
+description: Generated FFI bindings (flutter_rust_bridge and UniFFI) for Doomscroll Tracker.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter_rust_bridge: 2.13.0
+  meta: ^1.16.0

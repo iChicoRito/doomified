@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doomscroll Tracker — Capstone Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #58CC02;
+    --green-dark: #46A302;
+    --blue: #1CB0F6;
+    --blue-dark: #1899D6;
+    --orange: #FF9600;
+    --orange-dark: #E08600;
+    --red: #FF4B4B;
+    --red-dark: #E04343;
+    --yellow: #FFC800;
+    --purple: #CE82FF;
+    --bg: #FFFFFF;
+    --bg-alt: #F7F7F7;
+    --bg-warm: #FFF9F0;
+    --text: #3C3C3C;
+    --text-light: #777777;
+    --text-soft: #AFAFAF;
+    --border: #E5E5E5;
+    --border-strong: #D4D4D4;
+    --shadow-soft: 0 2px 0 var(--border);
+    --radius: 16px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-alt);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Progress bar ---------- */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--blue));
+    z-index: 1000;
+    transition: width 0.1s ease-out;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: -0.3px;
+  }
+  .brand-mark {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--green);
+    box-shadow: 0 3px 0 var(--green-dark);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 18px;
+    font-weight: 900;
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-light);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: -2px;
+  }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- Duolingo 3D buttons ---------- */
+  .btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.06s, box-shadow 0.06s, filter 0.15s;
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: translateY(3px); box-shadow: none !important; }
+  .btn-green  { background: var(--green);  box-shadow: 0 4px 0 var(--green-dark); }
+  .btn-blue   { background: var(--blue);   box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-orange { background: var(--orange); box-shadow: 0 4px 0 var(--orange-dark); }
+  .btn-ghost  {
+    background: transparent;
+    color: var(--text-light);
+    border: 2px solid var(--border-strong);
+    box-shadow: 0 3px 0 var(--border-strong);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 40px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+  }
+
+  /* ---------- Sidebar TOC ---------- */
+  .sidebar { position: sticky; top: 100px; align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; }
+  .toc-nav {
+    background: white;
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    padding: 20px;
+    box-shadow: var(--shadow-soft);
+  }
+  .toc-nav h4 {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 14px;
+    font-weight: 800;
+  }
+  .toc-nav a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.15s, color 0.15s;
+    margin-bottom: 2px;
+    border-left: 3px solid transparent;
+  }
+  .toc-nav a:hover { background: var(--bg-alt); }
+  .toc-nav a.active {
+    background: #EAF8DB;
+    color: var(--green-dark);
+    border-left-color: var(--green);
+  }
+  .toc-nav a.sub { padding-left: 26px; font-size: 13px; font-weight: 600; color: var(--text-light); }
+  .toc-nav a.sub.active { color: var(--green-dark); }
+
+  /* ---------- Main content ---------- */
+  .main-content {
+    background: white;
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    padding: 48px 56px;
+    box-shadow: var(--shadow-soft);
+    min-width: 0;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    text-align: center;
+    padding: 40px 20px 56px;
+    border-bottom: 2px dashed var(--border);
+    margin-bottom: 48px;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: #7A5C00;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 0 #D9A800;
+  }
+  .cover-title {
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .cover-sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-light);
+    max-width: 620px;
+    margin: 0 auto 20px;
+  }
+  .cover-note {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green-dark);
+    background: #EAF8DB;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .cover-meta {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-light);
+  }
+  .cover-meta span {
+    background: var(--bg-alt);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+  }
+
+  /* ---------- Headings ---------- */
+  h1.chapter-title {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.8px;
+    color: var(--text);
+    padding-bottom: 12px;
+    border-bottom: 4px solid var(--green);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  h1.chapter-title .chapter-num {
+    color: var(--green);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  h2 {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text);
+    margin: 36px 0 16px;
+    letter-spacing: -0.3px;
+  }
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 22px;
+    background: var(--blue);
+    border-radius: 4px;
+    margin-right: 12px;
+    vertical-align: -3px;
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 26px 0 10px;
+  }
+  h4 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 20px 0 8px;
+  }
+
+  p { margin-bottom: 14px; }
+  ul, ol { margin: 0 0 16px 24px; }
+  li { margin-bottom: 8px; }
+  li::marker { color: var(--green); font-weight: 800; }
+
+  a { color: var(--blue-dark); text-decoration: none; font-weight: 700; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0 24px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-soft);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: white;
+    min-width: 480px;
+  }
+  thead { background: var(--green); }
+  thead th {
+    text-align: left;
+    padding: 14px 16px;
+    color: white;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  tbody td {
+    padding: 13px 16px;
+    border-top: 1.5px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: var(--bg-warm); }
+  tbody tr:hover { background: #F0FDE4; }
+  tbody strong { color: var(--green-dark); }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 14.5px;
+    border-left: 5px solid;
+    font-weight: 600;
+  }
+  .callout-blue   { background: #EAF6FE; border-color: var(--blue); color: #0E5F8C; }
+  .callout-green  { background: #EAF8DB; border-color: var(--green); color: #2F6A05; }
+  .callout-yellow { background: #FFF8E0; border-color: var(--yellow); color: #7A5C00; }
+
+  /* ---------- Code ---------- */
+  pre {
+    background: #2B2B2B;
+    color: #E8E8E8;
+    padding: 18px 20px;
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 16px 0 24px;
+    box-shadow: 0 4px 0 #1A1A1A;
+  }
+  code {
+    font-family: 'Menlo', 'Consolas', monospace;
+    background: var(--bg-alt);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.88em;
+    color: var(--red-dark);
+    border: 1px solid var(--border);
+  }
+  pre code { background: none; padding: 0; border: none; color: inherit; font-size: inherit; }
+
+  /* ---------- Sections / chapters ---------- */
+  section { scroll-margin-top: 100px; }
+  .chapter { margin-bottom: 56px; }
+  .divider {
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--border) 0 8px, transparent 8px 16px);
+    margin: 48px 0;
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    padding: 14px 26px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    z-index: 2000;
+    animation: toastIn 0.3s ease;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 20px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px 60px; }
+    .sidebar { position: static; max-height: none; }
+    .main-content { padding: 32px 24px; }
+    .cover-title { font-size: 38px; }
+    .topbar { padding: 12px 16px; }
+    .brand-sub { display: none; }
+  }
+  @media (max-width: 600px) {
+    .actions .btn span.label { display: none; }
+    .actions .btn { padding: 12px 14px; }
+    .cover-title { font-size: 30px; }
+    .main-content { padding: 24px 16px; }
+    h1.chapter-title { font-size: 24px; flex-direction: column; gap: 4px; }
+  }
+
+  /* ---------- PRINT / PDF ---------- */
+  @page { size: A4; margin: 20mm 18mm; }
+
+  @media print {
+    body {
+      background: white;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #222;
+    }
+    .progress-bar, .topbar, .sidebar, .toast { display: none !important; }
+    .layout {
+      display: block;
+      max-width: none;
+      padding: 0;
+      margin: 0;
+    }
+    .main-content {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    /* Page breaks */
+    .chapter { page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .cover { page-break-after: always; border-bottom: none; padding: 40px 0; }
+    .cover-title { font-size: 36pt; }
+    .cover-sub { font-size: 14pt; }
+    .cover-badge, .cover-note, .cover-meta span {
+      border: 1px solid #ccc;
+      box-shadow: none;
+    }
+
+    h1.chapter-title { font-size: 20pt; border-bottom: 3px solid var(--green); }
+    h2 { font-size: 14pt; page-break-after: avoid; }
+    h3 { font-size: 12pt; page-break-after: avoid; }
+    h4 { font-size: 10pt; page-break-after: avoid; }
+
+    /* Tables */
+    .table-wrap { overflow: visible; box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    table { min-width: 0; font-size: 9.5pt; }
+    thead th { padding: 8px 10px; font-size: 9pt; }
+    tbody td { padding: 7px 10px; }
+    tbody tr:nth-child(even) { background: #F9F9F9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    /* Prevent awkward breaks */
+    p, li { orphans: 3; widows: 3; }
+    .callout { page-break-inside: avoid; }
+    pre { page-break-inside: avoid; background: #F4F4F4; color: #222; box-shadow: none; border: 1px solid #ccc; }
+    pre code { color: #222; }
+    code { background: #F0F0F0; color: #B03030; }
+
+    /* Links */
+    a { color: #1A5DA5; text-decoration: none; }
+    a::after { content: ""; }
+    a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 8pt;
+      color: #777;
+      font-weight: 400;
+    }
+
+    /* Section dividers */
+    .divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">D</div>
+    <div>
+      Doomscroll Tracker
+      <span class="brand-sub">Capstone Documentation</span>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" id="copyBtn" title="Copy as plain text">
+      📋 <span class="label">Copy Text</span>
+    </button>
+    <button class="btn btn-blue" id="htmlBtn" title="Download self-contained HTML">
+      💾 <span class="label">Download HTML</span>
+    </button>
+    <button class="btn btn-green" id="printBtn" title="Open print dialog → Save as PDF">
+      📄 <span class="label">Export PDF</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav class="toc-nav" id="tocNav">
+      <h4>Contents</h4>
+      <a href="#cover">Cover</a>
+      <a href="#stack">Technology Stack</a>
+      <a href="#ch1">1. Introduction</a>
+      <a href="#ch1-1" class="sub">1.1 Overview &amp; Scope</a>
+      <a href="#ch2">2. Architecture &amp; Design</a>
+      <a href="#ch2-1" class="sub">2.1 Technology</a>
+      <a href="#ch2-2" class="sub">2.2 Detection</a>
+      <a href="#ch2-3" class="sub">2.3 Background Tracking</a>
+      <a href="#ch2-4" class="sub">2.4 Database &amp; Privacy</a>
+      <a href="#ch3">3. UI &amp; Features</a>
+      <a href="#ch3-1" class="sub">3.1 Duolingo-Inspired UI</a>
+      <a href="#ch3-2" class="sub">3.2 Features</a>
+      <a href="#ch4">4. Implementation</a>
+      <a href="#ch4-1" class="sub">4.1 Phases</a>
+      <a href="#ch4-2" class="sub">4.2 Open Questions</a>
+      <a href="#refs">References</a>
+      <a href="#notes">Technical Notes</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- COVER -->
+    <section class="cover" id="cover">
+      <div class="cover-badge">CAPSTONE PROJECT</div>
+      <h1 class="cover-title">Doomscroll Tracker</h1>
+      <p class="cover-sub">A Local-Only Android Application for Short-Form Video Activity Tracking</p>
+      <div class="cover-note">Proposed System Design</div>
+      <div class="cover-meta">
+        <span>Flutter · Kotlin · Rust</span>
+        <span>Duolingo-Inspired Design</span>
+        <span>Local-Only · No Network</span>
+      </div>
+    </section>
+
+    <!-- TECHNOLOGY STACK -->
+    <section id="stack" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Stack</span> Technology Stack</h1>
+      <p>This capstone is built on a layered architecture: <strong>Flutter</strong> for a native, offline-first UI, <strong>Kotlin</strong> for Android OS integration, and <strong>Rust</strong> for all domain logic and persistence. The UI runs entirely on-device with no WebView and no network dependency.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Layer</th><th>Technology</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td>Mobile UI</td><td><strong>Flutter + Dart</strong></td><td>Cross-platform UI framework; native widget rendering</td></tr>
+            <tr><td>Component rendering</td><td><strong>Native Flutter widgets</strong></td><td>All UI rendered natively — no WebView dependency</td></tr>
+            <tr><td>Design system</td><td><strong>Duolingo-inspired custom theme</strong></td><td>Friendly, gamified visual language built on <code>ThemeData</code></td></tr>
+            <tr><td>UI state</td><td><strong>Riverpod</strong></td><td>Compile-safe, testable reactive state management</td></tr>
+            <tr><td>Native Android</td><td>Kotlin</td><td>Permissions, service lifecycle, accessibility events, launcher intents</td></tr>
+            <tr><td>Core logic</td><td>Rust</td><td>Feed detection rules, sessions, classification, analytics</td></tr>
+            <tr><td>Interop</td><td><strong>flutter_rust_bridge</strong></td><td>Type-safe Rust ↔ Dart FFI bindings</td></tr>
+            <tr><td>Persistence</td><td>SQLite + Rusqlite</td><td>Local-only schema, writes, queries, backup/restore</td></tr>
+            <tr><td>Charts</td><td><strong>fl_chart</strong></td><td>Analytics visualizations rendered natively</td></tr>
+            <tr><td>Animation</td><td><strong>flutter_animate</strong></td><td>Declarative motion; respects reduced-motion settings</td></tr>
+            <tr><td>Icons</td><td><strong>lucide_icons</strong></td><td>Consistent icon set styled to the design system</td></tr>
+            <tr><td>Source layout</td><td><code>lib/</code> · <code>android/</code> · <code>rust/</code> · <code>bindings/</code></td><td>Flutter app, Android layer, Rust core, generated FFI bindings</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-green">
+        <strong>Design principle:</strong> Kotlin owns OS integration, Rust owns domain logic and database writes, Flutter owns presentation. The Flutter/Dart runtime is never needed for tracking — it only reads and displays what the Rust core records.
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- CHAPTER 1 -->
+    <section id="ch1" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Chapter 1</span> Introduction</h1>
+
+      <h2 id="ch1-1">1.1 Project Overview And Scope</h2>
+      <p>A deliberately unnecessary, anti-productivity app that quantifies the time spent scrolling through TikTok, Instagram Reels and Facebook Reels. It tracks personal activity automatically, provides a convenient launcher, and turns recorded behavior into entertaining statistics rather than blocking social media.</p>
+
+      <h3>1.1.1 Objective and scope</h3>
+      <ul>
+        <li>Build an installable Android APK for personal use, without root access or a Play Store release requirement.</li>
+        <li>Automatically identify supported applications and detect short-form video feeds when the relevant system signals are available.</li>
+        <li>Record session time, estimated video transitions and activity history without requiring the dashboard to stay open.</li>
+        <li>Launch the actual installed social media apps directly from a single dashboard.</li>
+        <li>Keep all collection, processing, analytics and storage on the device.</li>
+      </ul>
+
+      <h3>1.1.2 Definition of done</h3>
+      <ul>
+        <li>After one-time permission setup, background monitoring works while the authorized service remains available; tracking status reflects real availability.</li>
+        <li>The tracker distinguishes supported video feeds from unrelated activity on the target device, or reports insufficient detection confidence rather than fabricating counts.</li>
+        <li>The dashboard, settings sheet and setup modal are functional; local records survive normal app closures and restarts.</li>
+        <li>Statistics, export, restore and confirmed deletion work offline; the release APK does not request internet access or send telemetry.</li>
+        <li>Source code, installable APK and instructions document setup, permissions, test results and known limitations.</li>
+      </ul>
+
+      <h3>1.1.3 Product boundary</h3>
+      <p>The app measures behavior; it does not block apps, manipulate feeds, set forced limits, analyze video content or diagnose a mental health condition. No accounts, backend, cloud database, third-party social APIs or AI services are required.</p>
+
+      <div class="callout callout-yellow">
+        <strong>Document status:</strong> Proposed design, not a completed or device-validated implementation. The final app name remains open.
+      </div>
+    </section>
+
+    <!-- CHAPTER 2 -->
+    <section id="ch2" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Chapter 2</span> System Architecture And Design</h1>
+
+      <h2 id="ch2-1">2.1 Architecture And Technology</h2>
+      <h4>Table 1. Technology stack and responsibilities</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Layer</th><th>Technology</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td>Mobile UI</td><td><strong>Flutter + Dart</strong></td><td>Dashboard, setup, settings and interactions</td></tr>
+            <tr><td>Component rendering</td><td><strong>Native Flutter widgets</strong></td><td>Offline, native UI components with no WebView dependency</td></tr>
+            <tr><td>Native Android</td><td>Kotlin</td><td>Permissions, service lifecycle, events and launching apps</td></tr>
+            <tr><td>Core</td><td>Rust</td><td>Feed rules, sessions, classification and analytics</td></tr>
+            <tr><td>Interop</td><td><strong>flutter_rust_bridge</strong></td><td>Rust-Kotlin and Rust-Flutter interfaces</td></tr>
+            <tr><td>Persistence</td><td>SQLite + Rusqlite</td><td>Schema, writes, queries and local backup</td></tr>
+            <tr><td>UI state</td><td><strong>Riverpod</strong></td><td>Transient display state and preferences view</td></tr>
+            <tr><td>UI libraries</td><td><strong>fl_chart, flutter_animate, lucide_icons</strong></td><td>Native charts, animation, bottom sheets and icons</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.1.1 Data flow</h3>
+      <h4>Table 2. System data flow</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>Flow</th></tr></thead>
+          <tbody>
+            <tr><td>01 Collect</td><td>TikTok / Instagram / Facebook → Android usage history and accessibility events</td></tr>
+            <tr><td>02 Normalize</td><td>Kotlin → sanitized event metadata → UniFFI → Rust</td></tr>
+            <tr><td>03 Process</td><td>Rust → feed detection → transition deduplication → session manager → classifier</td></tr>
+            <tr><td>04 Persist</td><td>Rust / Rusqlite ↔ local SQLite (single writer / serialized operations)</td></tr>
+            <tr><td>05 Present</td><td><strong>Flutter ↔ flutter_rust_bridge ↔ Rust read/query interface</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.1.2 Implementation principles</h3>
+      <ul>
+        <li>Kotlin owns operating-system integration; Rust owns domain logic and database writes. <strong>The Flutter/Dart runtime is not needed for tracking.</strong></li>
+        <li>Use lightweight event-driven callbacks, bounded work queues and periodic durable checkpoints. Run database operations off the UI thread.</li>
+        <li>Use normalized events and versioned detector rules so changes in a social app do not require rewriting the whole engine.</li>
+      </ul>
+
+      <h2 id="ch2-2">2.2 Detection And Classification</h2>
+
+      <h3>2.2.1 Application detection</h3>
+      <p>Use UsageStatsManager to query activity history and AccessibilityService for live event signals. Reconcile foreground/window state and screen state; usage history alone cannot prove that a short-video feed is visible.</p>
+
+      <h4>Table 3. Supported applications and detection signals</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Application</th><th>Package ID</th><th>Potential feed signals / exclusions</th></tr></thead>
+          <tbody>
+            <tr><td>TikTok</td><td>com.zhiliaoapp.musically</td><td>For You / Following vertical feed; exclude inbox, search and profile.</td></tr>
+            <tr><td>Instagram</td><td>com.instagram.android</td><td>Reels viewer and video transitions; exclude DMs, Stories and regular feed.</td></tr>
+            <tr><td>Facebook</td><td>com.facebook.katana</td><td>Reels viewer and video navigation; exclude news feed, Marketplace and messages.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Package IDs are initial targets; alternate regional or Lite editions are not guaranteed. Inspect available view IDs, class names, navigation and container structure on the target phone.</p>
+
+      <h3>2.2.2 Scroll processing</h3>
+      <ul>
+        <li>Listen for relevant window/content changes and TYPE_VIEW_SCROLLED; keep only minimal event metadata for supported apps.</li>
+        <li>Require a recognized feed and a plausible video transition. Filter duplicate events and unrelated scrollable elements (such as comments).</li>
+        <li>Use timestamps and available scroll deltas or index changes. Do not assume one accessibility event equals one video or physical swipe.</li>
+        <li>When signals are missing, mark estimates unavailable or the interval unclassified. Never convert all foreground time into Reels time.</li>
+      </ul>
+
+      <h3>2.2.3 Initial rule-based classification</h3>
+      <h4>Table 4. Doomscrolling classification rules</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>State</th><th>Proposed behavior</th></tr></thead>
+          <tbody>
+            <tr><td>Normal usage</td><td>Outside a recognized short-video feed.</td></tr>
+            <tr><td>Casual / extended</td><td>Recognized feed activity below doomscroll threshold.</td></tr>
+            <tr><td>Doomscrolling</td><td>At least 15 minutes AND 20 estimated transitions in a session.</td></tr>
+            <tr><td>Extreme doomscrolling</td><td>At least 60 minutes and the doomscroll criteria met.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Thresholds are configurable product rules, not clinical measures. Separate total short-video time from time in classified doomscroll sessions. If transition counts are unavailable, show that classification is uncertain.</p>
+
+      <h2 id="ch2-3">2.3 Background Tracking And Launcher</h2>
+
+      <h3>2.3.1 First-time permissions</h3>
+      <ul>
+        <li>Open the tracker and explain the purpose, local-only handling and what is monitored.</li>
+        <li>Guide the user to Android Usage Access and Accessibility settings; verify grants and service connection on return. Sideloaded APKs may need additional restricted-settings approval on some devices.</li>
+        <li>Start collecting after opt-in and service connection. Let users pause collection or disable individual applications.</li>
+      </ul>
+
+      <h3>2.3.2 Session lifecycle</h3>
+      <p>Start a session after feed recognition. Update active elapsed time, estimated transitions and the latest reliable observation. End or pause when another app or non-feed screen takes over, the display turns off, or tracking becomes unavailable. On recovery, close interrupted records at the last reliable observation instead of inventing missing activity.</p>
+
+      <h4>Table 5. Background service behavior</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Condition</th><th>Expected behavior</th></tr></thead>
+          <tbody>
+            <tr><td>Dashboard closed / minimized</td><td>Continue while Android keeps the accessibility service connected.</td></tr>
+            <tr><td>Removed from recents / reboot</td><td>Reconnect where the OS permits; after reboot, normally once unlocked. Verify on target device.</td></tr>
+            <tr><td>Permission revoked / force-stop</td><td>Detailed tracking stops; show status when app is opened again.</td></tr>
+            <tr><td>Battery restrictions</td><td>Possible interruption; detect gaps and test OEM behavior.</td></tr>
+            <tr><td>No network</td><td>Tracker continues; social media content may require internet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.3.3 Social media launcher</h3>
+      <ul>
+        <li>Query installed target packages and obtain their real icons; show unavailable apps as disabled. Declare narrow package visibility in AndroidManifest.xml.</li>
+        <li>Use <code>PackageManager.getLaunchIntentForPackage()</code> via Kotlin and an Android Intent to open the actual app. Handle null intents and launch failures.</li>
+        <li>Record an optional launcher origin marker; count feed sessions only after detection. Direct launches from the home screen must also be tracked.</li>
+        <li>Use Reels deep links only if verified on the target app version; otherwise open the app normally.</li>
+      </ul>
+
+      <h2 id="ch2-4">2.4 Local Database And Privacy</h2>
+      <p>Use SQLite via Rusqlite as the only persistent tracking database. No server, Supabase, Firebase, login or network connection is required. Schema below is a proposed logical model; refine it after the tracking prototype.</p>
+
+      <h4>Table 6. Proposed local database schema</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Key fields / purpose</th></tr></thead>
+          <tbody>
+            <tr><td>applications</td><td>id, package_name, display_name, tracking_enabled</td></tr>
+            <tr><td>sessions</td><td>id, app_id, start_at, end_at, active_ms, estimated_transitions (nullable), classification, launch_origin, status / confidence</td></tr>
+            <tr><td>scroll_events</td><td>id, session_id, event_at, normalized_event_type, transition_delta; no content payloads</td></tr>
+            <tr><td>daily_stats</td><td>local_date, app_id, feed_ms, doomscroll_ms, session_count, estimated_transitions; derived from sessions</td></tr>
+            <tr><td>achievements</td><td>key, earned_at; optional derived milestones</td></tr>
+            <tr><td>settings</td><td>key, value; thresholds and tracking preferences</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2.4.1 Persistence and aggregation</h3>
+      <ul>
+        <li>Maintain schema versions, foreign keys, indexes on session times and app IDs, and atomic transactions. Serialize writes from Rust.</li>
+        <li>Store timestamps consistently and use elapsed monotonic time for durations where possible. Split sessions across local-day boundaries for daily totals.</li>
+        <li>Checkpoint ongoing sessions and recover interrupted records without double counting. Keep derived statistics rebuildable from source records.</li>
+        <li>Avoid retaining raw accessibility trees, text, screenshots, messages or video content. Minimize retained event data.</li>
+      </ul>
+
+      <h3>2.4.2 Backup, restore and deletion</h3>
+      <ul>
+        <li>Provide explicit, user-controlled local export and import (versioned JSON or a consistent SQLite snapshot); validate data before restoring.</li>
+        <li>Exclude tracking data from Android cloud backups and configure modern and legacy backup rules. Avoid automatic device transfer if strict local-only behavior is required.</li>
+        <li>Confirm destructive resets. Clear stored session/event data and derived records consistently; uninstalling or clearing app data can remove history.</li>
+      </ul>
+
+      <h3>2.4.3 Privacy acceptance criterion</h3>
+      <div class="callout callout-blue">
+        Inspect the merged release manifest for INTERNET permission and backup exclusions. Do not include analytics SDKs, remote crash reporting, or other network-dependent functionality.
+      </div>
+    </section>
+
+    <!-- CHAPTER 3 -->
+    <section id="ch3" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Chapter 3</span> User Interface And Features</h1>
+
+      <h2 id="ch3-1">3.1 Duolingo-Inspired UI Design</h2>
+      <p>Use a <strong>custom Flutter design system inspired by Duolingo's playful, friendly and gamified aesthetic</strong>. The design system is implemented as <strong>native Flutter widgets and theming</strong>. All UI elements are rendered natively, ensuring smooth performance, accessibility support and full offline operation.</p>
+
+      <h3>3.1.1 Visual direction</h3>
+      <ul>
+        <li><strong>Bright, friendly color palette:</strong> Primary green (#58CC02) with accent colors (blue, purple, orange, red) for different states and categories.</li>
+        <li><strong>Rounded corners</strong> on cards, buttons and containers (8–16 dp radius).</li>
+        <li><strong>Bold, rounded typography</strong> (e.g., Nunito, Feather Bold, or similar friendly sans-serif with rounded terminals).</li>
+        <li><strong>3D-style buttons</strong> with solid bottom shadows that "press down" on tap — Duolingo's signature tactile button style.</li>
+        <li><strong>Clean white/off-white backgrounds</strong> with colorful accents; avoid heavy gradients and permanent decorative particles.</li>
+        <li><strong>Playful illustrations and iconography</strong> (Lucide icons styled with the design system).</li>
+        <li><strong>Gamification elements:</strong> streak counters, XP-style progress, badges, progress rings, level indicators — reserved for optional features and never used to pressure users to scroll more.</li>
+        <li><strong>Motivating, friendly copy</strong> in toasts, tooltips and empty states (e.g., "You're on a roll!" / "Time for a reality check").</li>
+        <li><strong>No mascot required</strong> — focus on clean, motivating visual language; a simple abstract character or icon set may be introduced later.</li>
+      </ul>
+
+      <h3>3.1.2 Component usage</h3>
+      <h4>Table 7. Duolingo-inspired components and applications</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Component</th><th>Application usage</th></tr></thead>
+          <tbody>
+            <tr><td>Primary / secondary buttons (3D style)</td><td>Open social apps; export, restore and other actions.</td></tr>
+            <tr><td>Toggle / checkbox (pill-style)</td><td>Tracking enablement and per-app selection.</td></tr>
+            <tr><td>Slider / radio / input</td><td>Configure duration and video transition thresholds.</td></tr>
+            <tr><td>Tabs (pill-style)</td><td>Daily, weekly and monthly analytics.</td></tr>
+            <tr><td>Progress bars / rings</td><td>Daily goals, streak counters, optional milestones and session rating.</td></tr>
+            <tr><td>Toast / tooltip</td><td>Action confirmation, errors and explanations of metrics — friendly, encouraging tone.</td></tr>
+            <tr><td>Cards (rounded, elevated)</td><td>Social app cards, stat summaries, recent sessions.</td></tr>
+            <tr><td>Badges / achievements</td><td>Optional gamified milestones and lifetime stats.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.1.3 Preferred approach: native Flutter widgets</h3>
+      <p>Implement all UI components as <strong>reusable native Flutter widgets</strong> using Flutter's Material/Cupertino foundations, custom theming and Flutter's built-in animation framework (optionally <code>flutter_animate</code> for complex sequences). Use <code>fl_chart</code> for analytics visualizations. All components are rendered natively, ensuring smooth performance, accessibility support and offline operation.</p>
+
+      <h3>3.1.4 Design system implementation</h3>
+      <ul>
+        <li>Create a <strong>custom Flutter theme</strong> (<code>ThemeData</code>) with color palette, typography, spacing and component styles matching the Duolingo-inspired aesthetic.</li>
+        <li>Build <strong>reusable widget components</strong> (buttons, cards, toggles, progress bars, badges) in a shared <code>lib/design_system/</code> directory.</li>
+        <li>Use Flutter's built-in animation and transition system; optionally use <code>flutter_animate</code> for declarative sequences.</li>
+        <li>Support <strong>reduced-motion settings</strong> via <code>MediaQuery.disableAnimations</code> and respect system accessibility preferences.</li>
+        <li>Ensure <strong>accessibility:</strong> semantic labels, contrast ratios, touch target sizes (48 dp minimum) and screen-reader compatibility.</li>
+      </ul>
+
+      <h3>3.1.5 Compatibility and validation</h3>
+      <ul>
+        <li>Validate the design system on a <strong>physical Android device:</strong> touch responsiveness, animation smoothness, reduced-motion settings, accessibility, and memory/battery impact.</li>
+        <li>Ensure all custom widgets render correctly across <strong>Android versions and screen sizes</strong> (phones and small tablets).</li>
+        <li>Enforce a <strong>consistent light theme</strong> unless dark mode is explicitly implemented and tested.</li>
+        <li><strong>No licensing concerns</strong> for the design system — it is an original implementation inspired by Duolingo's public design principles, not a copy of their proprietary assets.</li>
+      </ul>
+
+      <h2 id="ch3-2">3.2 Features And Interface Behavior</h2>
+
+      <h4>Table 8. Dashboard sections and behavior</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dashboard section</th><th>Content and behavior</th></tr></thead>
+          <tbody>
+            <tr><td>Header</td><td>App name, live tracking status, local-only indicator and settings action.</td></tr>
+            <tr><td>Hero</td><td>Today's short-video time or classified doomscroll time, explicitly labeled; comparison with yesterday.</td></tr>
+            <tr><td>Quick stats</td><td>Estimated videos, session count, longest session and lifetime damage.</td></tr>
+            <tr><td>Choose your poison</td><td>TikTok, Instagram and Facebook cards with installed icons, time, estimated counts and Open action.</td></tr>
+            <tr><td>Activity</td><td>Day / week / month selector, app breakdown, chart and heatmap where implemented.</td></tr>
+            <tr><td>Recent sessions</td><td>App, timestamp, duration, classification and estimates if available.</td></tr>
+            <tr><td>Reality check</td><td>Locally generated, humorous time comparisons; no AI.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.2.1 Settings bottom sheet</h3>
+      <p>Tracking toggle, per-app enable/disable, duration and video-count thresholds, permission and service status, shortcuts to Android settings, export, restore and confirmed reset. First-time setup remains a modal, not an additional navigation screen.</p>
+
+      <h3>3.2.2 Analytics and optional gamification</h3>
+      <p>Core metrics: daily, weekly, monthly and lifetime feed time; classified doomscroll time; per-app breakdown; session totals, longest and average session; average viewing time and transition rate where estimates are supported; day-over-day comparison and recent history.</p>
+
+      <h4>Table 9. Optional analytical features</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Optional feature</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Lifetime Damage / Brainrot Score</td><td>Lifetime totals and a playful non-medical score.</td></tr>
+            <tr><td>Doomscroll Heatmap / Midnight Report</td><td>Calendar activity and late-night patterns.</td></tr>
+            <tr><td>Time Machine / Doomscroll Wrapped</td><td>Annual projection and yearly summary.</td></tr>
+            <tr><td>Roast Me / Reality Check</td><td>Rule-based, local humorous comparisons.</td></tr>
+            <tr><td>Accidental Marathon / App Comparison</td><td>Long-session milestones and platform comparisons.</td></tr>
+            <tr><td>Scroll Distance / achievements</td><td>Estimated distance only with defensible signals; optional milestones.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Prioritize measurement accuracy and the simple dashboard over optional features. <strong>Do not award streaks or pressure users to scroll more.</strong></p>
+    </section>
+
+    <!-- CHAPTER 4 -->
+    <section id="ch4" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Chapter 4</span> Implementation And Validation</h1>
+
+      <h2 id="ch4-1">4.1 Implementation And Acceptance</h2>
+
+      <h4>Table 10. Development phases and deliverables</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Deliverable / exit condition</th></tr></thead>
+          <tbody>
+            <tr><td>1. Native proof of concept</td><td>Kotlin event logger with sanitized metadata. Inspect all three apps on physical Android device. Document usable and missing signals.</td></tr>
+            <tr><td>2. Tracking core</td><td>Rust detector rules, session state machine, deduplication, classification and unit tests; UniFFI / flutter_rust_bridge integration.</td></tr>
+            <tr><td>3. Local persistence</td><td>SQLite schema and migrations, analytics, checkpoints, backup/restore and reset.</td></tr>
+            <tr><td>4. Application shell</td><td><strong>Flutter UI with Duolingo-inspired design system</strong>, dashboard, app launcher, settings and setup; <strong>flutter_rust_bridge</strong> integration with Rust and Kotlin.</td></tr>
+            <tr><td>5. Validation &amp; release</td><td>Device tests, battery assessment, release manifest review, APK and README.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.1.1 Acceptance test matrix</h3>
+      <h4>Table 11. Acceptance test matrix</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test area</th><th>Required scenarios</th></tr></thead>
+          <tbody>
+            <tr><td>Feed detection</td><td>For You / Reels, DMs, comments, regular feeds, profiles; app updates and unavailable signals.</td></tr>
+            <tr><td>Sessions</td><td>Repeated events, video transitions, switching apps, screen lock, midnight, clock changes, unexpected process exit.</td></tr>
+            <tr><td>Background</td><td>Close UI, remove from recents, reboot, revoke permission, force-stop, OEM battery restrictions.</td></tr>
+            <tr><td>Launcher</td><td>Installed and missing apps, direct vs tracker launch, failed intent and optional deep links.</td></tr>
+            <tr><td>Storage / privacy</td><td>Persistence, migration, offline queries, valid/invalid import, reset, backup exclusions, no internet permission.</td></tr>
+            <tr><td>UI / performance</td><td>Readable layouts, correct chart periods, permissions/status, memory, battery and long-session stability. <strong>Native Flutter rendering, reduced-motion settings, animation performance, accessibility and touch responsiveness.</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4.1.2 Suggested source layout</h3>
+      <pre><code>lib/                  (Flutter dashboard, design_system, screens, sheets, modals, providers, native services)
+android/              (tracking, launcher, permissions, bridge, manifest)
+rust/                 (detectors, events, sessions, classifier, analytics, database, tests)
+bindings/             (flutter_rust_bridge generated bindings)
+README.md
+pubspec.yaml
+Cargo.toml</code></pre>
+
+      <h2 id="ch4-2">4.2 Open Questions And Deliverables</h2>
+
+      <h3>4.2.1 Unresolved technical questions</h3>
+      <ul>
+        <li>Which Android version, device model and installed social app versions are the initial test environment?</li>
+        <li>Which feed-specific UI signals are stable enough to identify TikTok and Reels across screens and languages?</li>
+        <li>Do scroll events, indices or container changes reliably identify video transitions? What are false-positive and false-negative rates compared with manual observations?</li>
+        <li>What is the fallback when feed identification or counts are unavailable? Confirm how uncertain intervals appear in analytics.</li>
+        <li>Which deep links work on the installed apps, and does the OEM permit dependable service reconnection and background operation?</li>
+        <li>What are acceptable battery usage and detection accuracy targets? Set quantitative acceptance criteria after proof-of-concept measurements.</li>
+        <li><strong>Which Flutter state management solution (Riverpod vs. Provider vs. Bloc) best fits the project's testing and maintainability needs?</strong></li>
+        <li><strong>What are the Flutter-to-Rust FFI performance characteristics for high-frequency scroll events, and does <code>flutter_rust_bridge</code> meet the latency requirements?</strong></li>
+      </ul>
+
+      <h3>4.2.2 Deliverables</h3>
+      <ul>
+        <li>Android release APK</li>
+        <li>Complete <strong>Flutter, Kotlin and Rust source</strong></li>
+        <li><strong>flutter_rust_bridge</strong> bindings (and/or UniFFI bindings)</li>
+        <li>SQLite schema and migrations</li>
+        <li>Local backup/restore implementation</li>
+        <li><strong>Duolingo-inspired Flutter design system</strong> (theme + reusable widgets)</li>
+        <li>Test reports</li>
+        <li>README describing build prerequisites, installation, permissions, architecture and limitations</li>
+      </ul>
+    </section>
+
+    <!-- REFERENCES -->
+    <section id="refs" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Refs</span> References</h1>
+      <ul>
+        <li><a href="https://design.duolingo.com/" target="_blank" rel="noopener">Duolingo Design Principles</a> (public brand and design language reference)</li>
+        <li><a href="https://docs.flutter.dev/" target="_blank" rel="noopener">Flutter Documentation</a></li>
+        <li><a href="https://cjycode.com/flutter_rust_bridge/" target="_blank" rel="noopener">flutter_rust_bridge</a></li>
+        <li><a href="https://pub.dev/packages/fl_chart" target="_blank" rel="noopener">fl_chart</a> (Flutter charting library)</li>
+        <li><a href="https://pub.dev/packages/flutter_animate" target="_blank" rel="noopener">flutter_animate</a></li>
+        <li><a href="https://pub.dev/packages/lucide_icons" target="_blank" rel="noopener">lucide_icons (Flutter)</a></li>
+        <li><a href="https://developer.android.com/reference/android/app/usage/UsageStatsManager" target="_blank" rel="noopener">Android UsageStatsManager</a></li>
+        <li><a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityService" target="_blank" rel="noopener">Android AccessibilityService</a></li>
+        <li><a href="https://developer.android.com/reference/android/view/accessibility/AccessibilityEvent" target="_blank" rel="noopener">Android AccessibilityEvent</a></li>
+        <li><a href="https://developer.android.com/identity/data/autobackup" target="_blank" rel="noopener">Android Auto Backup</a></li>
+      </ul>
+
+      <div class="callout callout-yellow">
+        Android API references establish platform capabilities. Third-party feed detection rules, package-specific behavior, <strong>Duolingo-inspired design compatibility</strong> and performance are proposed and have not been tested on the target device. The design system is an original implementation inspired by public design principles, not a reproduction of proprietary Duolingo assets.
+      </div>
+    </section>
+
+    <!-- TECHNICAL NOTES -->
+    <section id="notes" class="chapter">
+      <h1 class="chapter-title"><span class="chapter-num">Notes</span> Technical Notes</h1>
+
+      <h3>1. Native UI, no WebView.</h3>
+      <p>All UI is rendered with native Flutter widgets — no embedded browser, no web layer. This produces a simpler architecture, better performance, fewer security surfaces and more consistent accessibility behavior.</p>
+
+      <h3>2. flutter_rust_bridge for Rust interop.</h3>
+      <p><code>flutter_rust_bridge</code> generates type-safe bindings between Dart/Flutter and Rust, giving the UI direct, efficient access to the domain core. If Kotlin-mediated Rust access is preferred in some flows, UniFFI remains a supported alternative.</p>
+
+      <h3>3. State management with Riverpod.</h3>
+      <p>Riverpod provides compile-safe, testable, dependency-injected state. It keeps UI state (transient display state, preferences view) cleanly separated from the Rust-owned domain state, which lives in SQLite and is exposed via read/query interfaces.</p>
+
+      <h3>4. Design system is fully custom.</h3>
+      <p>The Duolingo-inspired look (3D buttons, rounded cards, bright green palette, playful typography, gamification elements) is implemented as a Flutter <code>ThemeData</code> plus a library of reusable widgets in <code>lib/design_system/</code>. No third-party UI license is required.</p>
+
+      <h3>5. Charts and animation.</h3>
+      <p><code>fl_chart</code> covers analytics visualizations; Flutter's built-in animation framework (optionally <code>flutter_animate</code>) covers the playful motion. <code>lucide_icons</code> provides the icon set.</p>
+
+      <h3>6. Clear separation of concerns.</h3>
+      <p>Kotlin owns OS integration (permissions, AccessibilityService, UsageStatsManager, launcher intents), Rust owns domain logic and SQLite writes, and Flutter owns presentation. No layer reaches into another's responsibilities — the boundaries are enforced by the FFI and platform channel interfaces.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  /* ---------- Scroll progress bar ---------- */
+  const progressBar = document.getElementById('progressBar');
+  function updateProgress() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  /* ---------- Scroll spy for TOC ---------- */
+  const navLinks = document.querySelectorAll('#tocNav a');
+  const linkMap = {};
+  navLinks.forEach(link => {
+    const id = link.getAttribute('href').slice(1);
+    linkMap[id] = link;
+  });
+
+  const sections = document.querySelectorAll('section[id]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = linkMap[entry.target.id];
+        if (active) active.classList.add('active');
+      }
+    });
+  }, {
+    rootMargin: '-15% 0px -70% 0px',
+    threshold: 0
+  });
+  sections.forEach(s => observer.observe(s));
+
+  /* ---------- Toast helper ---------- */
+  function showToast(msg) {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2400);
+  }
+
+  /* ---------- Export PDF (print dialog) ---------- */
+  document.getElementById('printBtn').addEventListener('click', () => {
+    showToast('Opening print dialog — choose "Save as PDF"');
+    setTimeout(() => window.print(), 300);
+  });
+
+  /* ---------- Download self-contained HTML ---------- */
+  document.getElementById('htmlBtn').addEventListener('click', () => {
+    const clone = document.documentElement.cloneNode(true);
+    const toastEl = clone.querySelector('.toast');
+    if (toastEl) toastEl.remove();
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Doomscroll_Tracker_Capstone.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('HTML downloaded');
+  });
+
+  /* ---------- Copy plain text ---------- */
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const main = document.querySelector('.main-content');
+    const text = main ? main.innerText : '';
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Copied to clipboard');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard'); }
+      catch (_) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- Keyboard shortcut: Ctrl/Cmd + S ---------- */
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      document.getElementById('htmlBtn').click();
+    }
+  });
+</script>
+
+</body>
+</html>
