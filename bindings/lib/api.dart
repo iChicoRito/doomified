@@ -6,34 +6,330 @@
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `current_epoch_ms`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// Returns the core library readiness string.
 String coreScaffoldStatus() =>
     RustLib.instance.api.crateApiCoreScaffoldStatus();
 
+/// Opens (or reuses) the local SQLite database, recovers interrupted sessions, and attaches it
+/// to the global tracking engine. Idempotent when called with the same path.
+Future<DatabaseInitDto> initDatabase({
+  required String dbPath,
+  required int tzOffsetMinutes,
+}) => RustLib.instance.api.crateApiInitDatabase(
+  dbPath: dbPath,
+  tzOffsetMinutes: tzOffsetMinutes,
+);
+
 /// Returns the current tracking engine status and totals.
 Future<TrackingStatusDto> getTrackingStatus() =>
     RustLib.instance.api.crateApiGetTrackingStatus();
 
-/// Returns up to `limit` most recently completed sessions (newest first).
+/// Returns up to `limit` most recently completed sessions (newest first), reading from SQLite
+/// when initialized and falling back to in-memory sessions otherwise.
 Future<List<SessionSummaryDto>> getRecentSessions({required int limit}) =>
     RustLib.instance.api.crateApiGetRecentSessions(limit: limit);
 
-/// Reads the active classifier thresholds from the Rust engine.
+/// Reads the active classifier thresholds from the Rust engine (or SQLite when attached).
 Future<ClassifierThresholdsDto> getClassifierThresholds() =>
     RustLib.instance.api.crateApiGetClassifierThresholds();
 
-/// Updates the active classifier thresholds in the Rust engine.
+/// Updates the active classifier thresholds in the Rust engine and persists them to SQLite.
 Future<void> setClassifierThresholds({
   required ClassifierThresholdsDto thresholds,
 }) => RustLib.instance.api.crateApiSetClassifierThresholds(
   thresholds: thresholds,
 );
 
-/// Enables or disables tracking in the Rust engine.
+/// Enables or disables tracking in the Rust engine and persists the setting to SQLite.
 Future<void> setTrackingEnabled({required bool enabled}) =>
     RustLib.instance.api.crateApiSetTrackingEnabled(enabled: enabled);
+
+/// Queries analytics aggregates for `range` (`day`, `week`, `month`, `lifetime`).
+Future<AnalyticsSummaryDto> getAnalyticsSummary({
+  required String range,
+  required PlatformInt64 nowWallMs,
+  required int tzOffsetMinutes,
+}) => RustLib.instance.api.crateApiGetAnalyticsSummary(
+  range: range,
+  nowWallMs: nowWallMs,
+  tzOffsetMinutes: tzOffsetMinutes,
+);
+
+/// Generates local rule-based Reality Check comparisons for the selected analytics range.
+Future<List<RealityCheckDto>> getRealityCheck({
+  required String range,
+  required PlatformInt64 nowWallMs,
+  required int tzOffsetMinutes,
+}) => RustLib.instance.api.crateApiGetRealityCheck(
+  range: range,
+  nowWallMs: nowWallMs,
+  tzOffsetMinutes: tzOffsetMinutes,
+);
+
+/// Loads all persisted settings and per-app tracking toggles.
+Future<AppSettingsDto> getAppSettings() =>
+    RustLib.instance.api.crateApiGetAppSettings();
+
+/// Enables or disables tracking for a specific app package and persists the choice.
+Future<void> setAppTrackingEnabled({
+  required String packageName,
+  required bool enabled,
+}) => RustLib.instance.api.crateApiSetAppTrackingEnabled(
+  packageName: packageName,
+  enabled: enabled,
+);
+
+/// Persists theme preference (`system`, `light`, or `dark`).
+Future<void> setThemePreference({required String theme}) =>
+    RustLib.instance.api.crateApiSetThemePreference(theme: theme);
+
+/// Exports the local SQLite database as a versioned JSON backup string.
+Future<String> exportBackupJson() =>
+    RustLib.instance.api.crateApiExportBackupJson();
+
+/// Validates and imports a versioned JSON backup string atomically.
+Future<BackupImportResultDto> importBackupJson({
+  required String payload,
+  required int tzOffsetMinutes,
+}) => RustLib.instance.api.crateApiImportBackupJson(
+  payload: payload,
+  tzOffsetMinutes: tzOffsetMinutes,
+);
+
+/// Exports the local SQLite database to a JSON file and returns the exported session count.
+Future<int> exportBackupToFile({required String path}) =>
+    RustLib.instance.api.crateApiExportBackupToFile(path: path);
+
+/// Validates and imports a versioned JSON backup file atomically.
+Future<BackupImportResultDto> importBackupFromFile({
+  required String path,
+  required int tzOffsetMinutes,
+}) => RustLib.instance.api.crateApiImportBackupFromFile(
+  path: path,
+  tzOffsetMinutes: tzOffsetMinutes,
+);
+
+/// Clears all recorded sessions, scroll events, daily stats, and achievements when `confirm` is true,
+/// while preserving application definitions and user settings.
+Future<ResetResultDto> resetAllTrackingData({required bool confirm}) =>
+    RustLib.instance.api.crateApiResetAllTrackingData(confirm: confirm);
+
+/// Full analytics summary for Day, Week, Month, or Lifetime ranges.
+class AnalyticsSummaryDto {
+  final String range;
+  final String startDate;
+  final String endDate;
+  final BigInt totalFeedMs;
+  final BigInt totalDoomscrollMs;
+  final int sessionCount;
+  final BigInt longestSessionMs;
+  final BigInt averageSessionMs;
+  final int totalEstimatedTransitions;
+  final double transitionsPerMinute;
+  final bool hasUncertainSessions;
+  final List<AppBreakdownDto> perApp;
+  final List<DailyTrendPointDto> dailySeries;
+  final DayOverDayComparisonDto dayOverDay;
+  final BigInt lifetimeFeedMs;
+  final BigInt lifetimeDoomscrollMs;
+
+  const AnalyticsSummaryDto({
+    required this.range,
+    required this.startDate,
+    required this.endDate,
+    required this.totalFeedMs,
+    required this.totalDoomscrollMs,
+    required this.sessionCount,
+    required this.longestSessionMs,
+    required this.averageSessionMs,
+    required this.totalEstimatedTransitions,
+    required this.transitionsPerMinute,
+    required this.hasUncertainSessions,
+    required this.perApp,
+    required this.dailySeries,
+    required this.dayOverDay,
+    required this.lifetimeFeedMs,
+    required this.lifetimeDoomscrollMs,
+  });
+
+  @override
+  int get hashCode =>
+      range.hashCode ^
+      startDate.hashCode ^
+      endDate.hashCode ^
+      totalFeedMs.hashCode ^
+      totalDoomscrollMs.hashCode ^
+      sessionCount.hashCode ^
+      longestSessionMs.hashCode ^
+      averageSessionMs.hashCode ^
+      totalEstimatedTransitions.hashCode ^
+      transitionsPerMinute.hashCode ^
+      hasUncertainSessions.hashCode ^
+      perApp.hashCode ^
+      dailySeries.hashCode ^
+      dayOverDay.hashCode ^
+      lifetimeFeedMs.hashCode ^
+      lifetimeDoomscrollMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AnalyticsSummaryDto &&
+          runtimeType == other.runtimeType &&
+          range == other.range &&
+          startDate == other.startDate &&
+          endDate == other.endDate &&
+          totalFeedMs == other.totalFeedMs &&
+          totalDoomscrollMs == other.totalDoomscrollMs &&
+          sessionCount == other.sessionCount &&
+          longestSessionMs == other.longestSessionMs &&
+          averageSessionMs == other.averageSessionMs &&
+          totalEstimatedTransitions == other.totalEstimatedTransitions &&
+          transitionsPerMinute == other.transitionsPerMinute &&
+          hasUncertainSessions == other.hasUncertainSessions &&
+          perApp == other.perApp &&
+          dailySeries == other.dailySeries &&
+          dayOverDay == other.dayOverDay &&
+          lifetimeFeedMs == other.lifetimeFeedMs &&
+          lifetimeDoomscrollMs == other.lifetimeDoomscrollMs;
+}
+
+/// Per-app metrics inside an analytics summary.
+class AppBreakdownDto {
+  final String packageName;
+  final String displayName;
+  final BigInt feedMs;
+  final BigInt doomscrollMs;
+  final int sessionCount;
+  final int estimatedTransitions;
+
+  const AppBreakdownDto({
+    required this.packageName,
+    required this.displayName,
+    required this.feedMs,
+    required this.doomscrollMs,
+    required this.sessionCount,
+    required this.estimatedTransitions,
+  });
+
+  @override
+  int get hashCode =>
+      packageName.hashCode ^
+      displayName.hashCode ^
+      feedMs.hashCode ^
+      doomscrollMs.hashCode ^
+      sessionCount.hashCode ^
+      estimatedTransitions.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppBreakdownDto &&
+          runtimeType == other.runtimeType &&
+          packageName == other.packageName &&
+          displayName == other.displayName &&
+          feedMs == other.feedMs &&
+          doomscrollMs == other.doomscrollMs &&
+          sessionCount == other.sessionCount &&
+          estimatedTransitions == other.estimatedTransitions;
+}
+
+/// Per-app tracking toggle and display metadata.
+class AppPreferenceDto {
+  final String packageName;
+  final String displayName;
+  final bool trackingEnabled;
+
+  const AppPreferenceDto({
+    required this.packageName,
+    required this.displayName,
+    required this.trackingEnabled,
+  });
+
+  @override
+  int get hashCode =>
+      packageName.hashCode ^ displayName.hashCode ^ trackingEnabled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppPreferenceDto &&
+          runtimeType == other.runtimeType &&
+          packageName == other.packageName &&
+          displayName == other.displayName &&
+          trackingEnabled == other.trackingEnabled;
+}
+
+/// Persisted user settings exposed to Flutter.
+class AppSettingsDto {
+  final bool trackingEnabled;
+  final String themePreference;
+  final ClassifierThresholdsDto thresholds;
+  final List<AppPreferenceDto> apps;
+
+  const AppSettingsDto({
+    required this.trackingEnabled,
+    required this.themePreference,
+    required this.thresholds,
+    required this.apps,
+  });
+
+  @override
+  int get hashCode =>
+      trackingEnabled.hashCode ^
+      themePreference.hashCode ^
+      thresholds.hashCode ^
+      apps.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppSettingsDto &&
+          runtimeType == other.runtimeType &&
+          trackingEnabled == other.trackingEnabled &&
+          themePreference == other.themePreference &&
+          thresholds == other.thresholds &&
+          apps == other.apps;
+}
+
+/// Result summary from importing a versioned backup file.
+class BackupImportResultDto {
+  final int schemaVersion;
+  final int sessionsImported;
+  final int scrollEventsImported;
+  final int achievementsImported;
+  final int settingsImported;
+
+  const BackupImportResultDto({
+    required this.schemaVersion,
+    required this.sessionsImported,
+    required this.scrollEventsImported,
+    required this.achievementsImported,
+    required this.settingsImported,
+  });
+
+  @override
+  int get hashCode =>
+      schemaVersion.hashCode ^
+      sessionsImported.hashCode ^
+      scrollEventsImported.hashCode ^
+      achievementsImported.hashCode ^
+      settingsImported.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BackupImportResultDto &&
+          runtimeType == other.runtimeType &&
+          schemaVersion == other.schemaVersion &&
+          sessionsImported == other.sessionsImported &&
+          scrollEventsImported == other.scrollEventsImported &&
+          achievementsImported == other.achievementsImported &&
+          settingsImported == other.settingsImported;
+}
 
 /// Configurable rule-based classification thresholds.
 class ClassifierThresholdsDto {
@@ -63,11 +359,183 @@ class ClassifierThresholdsDto {
           extremeMinDurationMs == other.extremeMinDurationMs;
 }
 
+/// Single day bucket for activity charts.
+class DailyTrendPointDto {
+  final String localDate;
+  final BigInt feedMs;
+  final BigInt doomscrollMs;
+  final int sessionCount;
+  final int estimatedTransitions;
+
+  const DailyTrendPointDto({
+    required this.localDate,
+    required this.feedMs,
+    required this.doomscrollMs,
+    required this.sessionCount,
+    required this.estimatedTransitions,
+  });
+
+  @override
+  int get hashCode =>
+      localDate.hashCode ^
+      feedMs.hashCode ^
+      doomscrollMs.hashCode ^
+      sessionCount.hashCode ^
+      estimatedTransitions.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DailyTrendPointDto &&
+          runtimeType == other.runtimeType &&
+          localDate == other.localDate &&
+          feedMs == other.feedMs &&
+          doomscrollMs == other.doomscrollMs &&
+          sessionCount == other.sessionCount &&
+          estimatedTransitions == other.estimatedTransitions;
+}
+
+/// Result returned when initializing the local SQLite database.
+class DatabaseInitDto {
+  final int recoveredSessions;
+  final BigInt nextSessionId;
+
+  const DatabaseInitDto({
+    required this.recoveredSessions,
+    required this.nextSessionId,
+  });
+
+  @override
+  int get hashCode => recoveredSessions.hashCode ^ nextSessionId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DatabaseInitDto &&
+          runtimeType == other.runtimeType &&
+          recoveredSessions == other.recoveredSessions &&
+          nextSessionId == other.nextSessionId;
+}
+
+/// Day-over-day comparison (today vs yesterday).
+class DayOverDayComparisonDto {
+  final BigInt todayFeedMs;
+  final BigInt yesterdayFeedMs;
+  final PlatformInt64 feedDeltaMs;
+  final double? feedDeltaPercent;
+  final BigInt todayDoomscrollMs;
+  final BigInt yesterdayDoomscrollMs;
+  final PlatformInt64 doomscrollDeltaMs;
+
+  const DayOverDayComparisonDto({
+    required this.todayFeedMs,
+    required this.yesterdayFeedMs,
+    required this.feedDeltaMs,
+    this.feedDeltaPercent,
+    required this.todayDoomscrollMs,
+    required this.yesterdayDoomscrollMs,
+    required this.doomscrollDeltaMs,
+  });
+
+  @override
+  int get hashCode =>
+      todayFeedMs.hashCode ^
+      yesterdayFeedMs.hashCode ^
+      feedDeltaMs.hashCode ^
+      feedDeltaPercent.hashCode ^
+      todayDoomscrollMs.hashCode ^
+      yesterdayDoomscrollMs.hashCode ^
+      doomscrollDeltaMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DayOverDayComparisonDto &&
+          runtimeType == other.runtimeType &&
+          todayFeedMs == other.todayFeedMs &&
+          yesterdayFeedMs == other.yesterdayFeedMs &&
+          feedDeltaMs == other.feedDeltaMs &&
+          feedDeltaPercent == other.feedDeltaPercent &&
+          todayDoomscrollMs == other.todayDoomscrollMs &&
+          yesterdayDoomscrollMs == other.yesterdayDoomscrollMs &&
+          doomscrollDeltaMs == other.doomscrollDeltaMs;
+}
+
+/// Local rule-based Reality Check comparison card.
+class RealityCheckDto {
+  final String id;
+  final String title;
+  final String description;
+  final String metricLabel;
+  final String category;
+
+  const RealityCheckDto({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.metricLabel,
+    required this.category,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      description.hashCode ^
+      metricLabel.hashCode ^
+      category.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RealityCheckDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          description == other.description &&
+          metricLabel == other.metricLabel &&
+          category == other.category;
+}
+
+/// Result summary from confirmed destructive reset.
+class ResetResultDto {
+  final BigInt sessionsDeleted;
+  final BigInt scrollEventsDeleted;
+  final BigInt dailyStatsDeleted;
+  final BigInt achievementsDeleted;
+
+  const ResetResultDto({
+    required this.sessionsDeleted,
+    required this.scrollEventsDeleted,
+    required this.dailyStatsDeleted,
+    required this.achievementsDeleted,
+  });
+
+  @override
+  int get hashCode =>
+      sessionsDeleted.hashCode ^
+      scrollEventsDeleted.hashCode ^
+      dailyStatsDeleted.hashCode ^
+      achievementsDeleted.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ResetResultDto &&
+          runtimeType == other.runtimeType &&
+          sessionsDeleted == other.sessionsDeleted &&
+          scrollEventsDeleted == other.scrollEventsDeleted &&
+          dailyStatsDeleted == other.dailyStatsDeleted &&
+          achievementsDeleted == other.achievementsDeleted;
+}
+
 /// Summary of an active or completed feed session for the Flutter dashboard.
 class SessionSummaryDto {
   final BigInt id;
   final String appName;
   final String packageName;
+  final PlatformInt64 startWallMs;
+  final PlatformInt64? endWallMs;
   final BigInt activeMs;
   final int? estimatedTransitions;
   final String classification;
@@ -78,6 +546,8 @@ class SessionSummaryDto {
     required this.id,
     required this.appName,
     required this.packageName,
+    required this.startWallMs,
+    this.endWallMs,
     required this.activeMs,
     this.estimatedTransitions,
     required this.classification,
@@ -90,6 +560,8 @@ class SessionSummaryDto {
       id.hashCode ^
       appName.hashCode ^
       packageName.hashCode ^
+      startWallMs.hashCode ^
+      endWallMs.hashCode ^
       activeMs.hashCode ^
       estimatedTransitions.hashCode ^
       classification.hashCode ^
@@ -104,6 +576,8 @@ class SessionSummaryDto {
           id == other.id &&
           appName == other.appName &&
           packageName == other.packageName &&
+          startWallMs == other.startWallMs &&
+          endWallMs == other.endWallMs &&
           activeMs == other.activeMs &&
           estimatedTransitions == other.estimatedTransitions &&
           classification == other.classification &&

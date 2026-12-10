@@ -10,11 +10,13 @@ import uniffi.doomscroll_core.KotlinNormalizedEvent
 import uniffi.doomscroll_core.KotlinTrackingSnapshot
 import uniffi.doomscroll_core.getTrackingSnapshot
 import uniffi.doomscroll_core.ingestNormalizedEvent
+import uniffi.doomscroll_core.initDatabase
 import uniffi.doomscroll_core.notifyForegroundApp
 import uniffi.doomscroll_core.notifyScreenState
 import uniffi.doomscroll_core.notifyServiceDisconnected
 import uniffi.doomscroll_core.resetTrackingState
 import java.io.File
+import java.util.TimeZone
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -44,7 +46,11 @@ class RustEventDispatcher(
         } else {
             null
         },
-    )
+    ) {
+        val dbFile = File(context.filesDir, "doomscroll_tracker.db")
+        val tzOffsetMin = TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000
+        initDatabase(dbFile.absolutePath, tzOffsetMin)
+    }
 
     companion object {
         const val DEFAULT_QUEUE_CAPACITY = 256

@@ -66,6 +66,14 @@ struct PendingLaunchOrigin {
     recorded_elapsed_ms: i64,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProcessOutcome {
+    pub closed_session: Option<SessionRecord>,
+    pub counted_transitions: u32,
+    pub started_new: bool,
+    pub state_changed: bool,
+}
+
 #[derive(Debug)]
 pub struct SessionManager {
     config: SessionConfig,
@@ -90,6 +98,10 @@ impl SessionManager {
         self.active.as_ref()
     }
 
+    pub fn set_next_id(&mut self, next_id: u64) {
+        self.next_id = next_id.max(1);
+    }
+
     pub fn record_launch_origin(&mut self, app_id: AppId, origin: LaunchOrigin, elapsed_ms: i64) {
         self.pending_launch = Some(PendingLaunchOrigin {
             app_id,
@@ -103,30 +115,61 @@ impl SessionManager {
         event: &NormalizedEvent,
         thresholds: &ClassifierThresholds,
     ) -> Option<SessionRecord> {
+        self.process_event_detailed(event, thresholds).closed_session
+    }
+
+    pub fn process_event_detailed(
+        &mut self,
+        event: &NormalizedEvent,
+        thresholds: &ClassifierThresholds,
+    ) -> ProcessOutcome {
         let mut closed_session: Option<SessionRecord> = None;
+        let mut counted_transitions = 0u32;
+        let mut started_new = false;
+        let mut state_changed = false;
 
         // Handle explicit OS lifecycle signals first.
         if !event.is_screen_interactive || event.event_type == EventType::ScreenOff {
-            return self.on_screen_off(
+            let closed = self.on_screen_off(
                 event.elapsed_realtime_ms,
                 event.wall_clock_epoch_ms,
                 thresholds,
             );
+            return ProcessOutcome {
+                closed_session: closed,
+                counted_transitions: 0,
+                started_new: false,
+                state_changed: false,
+            };
         }
         if event.event_type == EventType::ServiceDisconnected {
-            return self.on_service_disconnected(
+            let closed = self.on_service_disconnected(
                 event.elapsed_realtime_ms,
                 event.wall_clock_epoch_ms,
                 thresholds,
             );
+            return ProcessOutcome {
+                closed_session: closed,
+                counted_transitions: 0,
+                started_new: false,
+                state_changed: false,
+            };
         }
         if event.event_type == EventType::ForegroundChanged {
-            return self.on_foreground_changed(
+            let prev_state = self.active.as_ref().map(|s| s.state);
+            let closed = self.on_foreground_changed(
                 event.foreground_package.as_deref(),
                 event.elapsed_realtime_ms,
                 event.wall_clock_epoch_ms,
                 thresholds,
             );
+            let next_state = self.active.as_ref().map(|s| s.state);
+            return ProcessOutcome {
+                closed_session: closed,
+                counted_transitions: 0,
+                started_new: false,
+                state_changed: prev_state != next_state,
+            };
         }
 
         // Guard against unexpected OS kill / long silent gap without fabricating missing time.
@@ -161,10 +204,17 @@ impl SessionManager {
                     .app_id
                     .or_else(|| AppId::from_package_name(&event.package_name))
                 else {
-                    return closed_session;
+                    return ProcessOutcome {
+                        closed_session,
+                        counted_transitions: 0,
+                        started_new: false,
+                        state_changed: false,
+                    };
                 };
 
                 if self.active.is_none() {
+                    started_new = true;
+                    state_changed = true;
                     let origin = self.consume_launch_origin(app_id, event.elapsed_realtime_ms);
                     let id = self.next_id;
                     self.next_id += 1;
@@ -213,6 +263,7 @@ impl SessionManager {
                         SessionState::PausedNonFeed { .. } => {
                             // Returning from a brief non-feed peek resumes active timing without counting paused duration.
                             session.state = SessionState::Active;
+                            state_changed = true;
                         }
                         SessionState::Closed(_) => {}
                     }
@@ -225,6 +276,7 @@ impl SessionManager {
                     }
                     session.confidence = best_confidence(session.confidence, detection.confidence);
                     if let TransitionSignal::Counted(n) = signal {
+                        counted_transitions = n;
                         let next_count = session.estimated_transitions.unwrap_or(0) + n;
                         session.estimated_transitions = Some(next_count);
                     }
@@ -237,7 +289,12 @@ impl SessionManager {
                         closed_session = self
                             .close_active_at_last_reliable(SessionEndReason::AppSwitch, thresholds);
                     }
-                    return closed_session;
+                    return ProcessOutcome {
+                        closed_session,
+                        counted_transitions: 0,
+                        started_new: false,
+                        state_changed: false,
+                    };
                 }
 
                 if let Some(current) = self.active.as_mut() {
@@ -246,6 +303,7 @@ impl SessionManager {
                             current.state = SessionState::PausedNonFeed {
                                 paused_at_elapsed_ms: current.last_reliable_elapsed_ms,
                             };
+                            state_changed = true;
                         }
                         SessionState::PausedNonFeed {
                             paused_at_elapsed_ms,
@@ -282,7 +340,12 @@ impl SessionManager {
             }
         }
 
-        closed_session
+        ProcessOutcome {
+            closed_session,
+            counted_transitions,
+            started_new,
+            state_changed,
+        }
     }
 
     pub fn on_foreground_changed(

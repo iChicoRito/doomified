@@ -1,3 +1,7 @@
+use std::path::Path;
+use std::sync::Arc;
+
+use crate::database::Database;
 use crate::engine::global_engine;
 use crate::events::{AppId, ContainerNodeSummary, EventType, LaunchOrigin, NormalizedEvent};
 use crate::sessions::SessionRecord;
@@ -66,6 +70,25 @@ pub struct KotlinTrackingSnapshot {
 #[uniffi::export]
 pub fn kotlin_bridge_ready() -> bool {
     true
+}
+
+#[uniffi::export]
+pub fn init_database(db_path: String, tz_offset_minutes: i32) -> bool {
+    let mut engine = global_engine()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(existing) = engine.database() {
+        if existing.path() == Some(Path::new(&db_path)) {
+            engine.set_tz_offset_minutes(tz_offset_minutes);
+            return true;
+        }
+    }
+    let Ok(db) = Database::open(&db_path) else {
+        return false;
+    };
+    engine
+        .attach_database(Arc::new(db), tz_offset_minutes)
+        .is_ok()
 }
 
 #[uniffi::export]

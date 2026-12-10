@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1973673241;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 825043259;
 
 // Section: executor
 
@@ -76,6 +76,142 @@ fn wire__crate__api__core_scaffold_status_impl(
         },
     )
 }
+fn wire__crate__api__export_backup_json_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "export_backup_json",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::export_backup_json()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__export_backup_to_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "export_backup_to_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::export_backup_to_file(api_path)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__get_analytics_summary_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_analytics_summary",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_range = <String>::sse_decode(&mut deserializer);
+            let api_now_wall_ms = <i64>::sse_decode(&mut deserializer);
+            let api_tz_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::get_analytics_summary(
+                        api_range,
+                        api_now_wall_ms,
+                        api_tz_offset_minutes,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__get_app_settings_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_app_settings",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::get_app_settings()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__get_classifier_thresholds_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -102,6 +238,45 @@ fn wire__crate__api__get_classifier_thresholds_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>(crate::api::get_classifier_thresholds())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__get_reality_check_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_reality_check",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_range = <String>::sse_decode(&mut deserializer);
+            let api_now_wall_ms = <i64>::sse_decode(&mut deserializer);
+            let api_tz_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::get_reality_check(
+                        api_range,
+                        api_now_wall_ms,
+                        api_tz_offset_minutes,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -173,6 +348,178 @@ fn wire__crate__api__get_tracking_status_impl(
         },
     )
 }
+fn wire__crate__api__import_backup_from_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "import_backup_from_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            let api_tz_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::import_backup_from_file(api_path, api_tz_offset_minutes)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__import_backup_json_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "import_backup_json",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_payload = <String>::sse_decode(&mut deserializer);
+            let api_tz_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::import_backup_json(api_payload, api_tz_offset_minutes)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__init_database_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "init_database",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_db_path = <String>::sse_decode(&mut deserializer);
+            let api_tz_offset_minutes = <i32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::init_database(api_db_path, api_tz_offset_minutes)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__reset_all_tracking_data_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "reset_all_tracking_data",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_confirm = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::reset_all_tracking_data(api_confirm)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__set_app_tracking_enabled_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_app_tracking_enabled",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_package_name = <String>::sse_decode(&mut deserializer);
+            let api_enabled = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::set_app_tracking_enabled(api_package_name, api_enabled)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__set_classifier_thresholds_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -199,10 +546,41 @@ fn wire__crate__api__set_classifier_thresholds_impl(
                 <crate::api::ClassifierThresholdsDto>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>({
-                        crate::api::set_classifier_thresholds(api_thresholds);
-                    })?;
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::set_classifier_thresholds(api_thresholds)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__set_theme_preference_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_theme_preference",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_theme = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::set_theme_preference(api_theme)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -234,10 +612,8 @@ fn wire__crate__api__set_tracking_enabled_impl(
             let api_enabled = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>({
-                        crate::api::set_tracking_enabled(api_enabled);
-                    })?;
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::set_tracking_enabled(api_enabled)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -252,6 +628,114 @@ impl SseDecode for String {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<u8>>::sse_decode(deserializer);
         return String::from_utf8(inner).unwrap();
+    }
+}
+
+impl SseDecode for crate::api::AnalyticsSummaryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_range = <String>::sse_decode(deserializer);
+        let mut var_startDate = <String>::sse_decode(deserializer);
+        let mut var_endDate = <String>::sse_decode(deserializer);
+        let mut var_totalFeedMs = <u64>::sse_decode(deserializer);
+        let mut var_totalDoomscrollMs = <u64>::sse_decode(deserializer);
+        let mut var_sessionCount = <u32>::sse_decode(deserializer);
+        let mut var_longestSessionMs = <u64>::sse_decode(deserializer);
+        let mut var_averageSessionMs = <u64>::sse_decode(deserializer);
+        let mut var_totalEstimatedTransitions = <u32>::sse_decode(deserializer);
+        let mut var_transitionsPerMinute = <f64>::sse_decode(deserializer);
+        let mut var_hasUncertainSessions = <bool>::sse_decode(deserializer);
+        let mut var_perApp = <Vec<crate::api::AppBreakdownDto>>::sse_decode(deserializer);
+        let mut var_dailySeries = <Vec<crate::api::DailyTrendPointDto>>::sse_decode(deserializer);
+        let mut var_dayOverDay = <crate::api::DayOverDayComparisonDto>::sse_decode(deserializer);
+        let mut var_lifetimeFeedMs = <u64>::sse_decode(deserializer);
+        let mut var_lifetimeDoomscrollMs = <u64>::sse_decode(deserializer);
+        return crate::api::AnalyticsSummaryDto {
+            range: var_range,
+            start_date: var_startDate,
+            end_date: var_endDate,
+            total_feed_ms: var_totalFeedMs,
+            total_doomscroll_ms: var_totalDoomscrollMs,
+            session_count: var_sessionCount,
+            longest_session_ms: var_longestSessionMs,
+            average_session_ms: var_averageSessionMs,
+            total_estimated_transitions: var_totalEstimatedTransitions,
+            transitions_per_minute: var_transitionsPerMinute,
+            has_uncertain_sessions: var_hasUncertainSessions,
+            per_app: var_perApp,
+            daily_series: var_dailySeries,
+            day_over_day: var_dayOverDay,
+            lifetime_feed_ms: var_lifetimeFeedMs,
+            lifetime_doomscroll_ms: var_lifetimeDoomscrollMs,
+        };
+    }
+}
+
+impl SseDecode for crate::api::AppBreakdownDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_packageName = <String>::sse_decode(deserializer);
+        let mut var_displayName = <String>::sse_decode(deserializer);
+        let mut var_feedMs = <u64>::sse_decode(deserializer);
+        let mut var_doomscrollMs = <u64>::sse_decode(deserializer);
+        let mut var_sessionCount = <u32>::sse_decode(deserializer);
+        let mut var_estimatedTransitions = <u32>::sse_decode(deserializer);
+        return crate::api::AppBreakdownDto {
+            package_name: var_packageName,
+            display_name: var_displayName,
+            feed_ms: var_feedMs,
+            doomscroll_ms: var_doomscrollMs,
+            session_count: var_sessionCount,
+            estimated_transitions: var_estimatedTransitions,
+        };
+    }
+}
+
+impl SseDecode for crate::api::AppPreferenceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_packageName = <String>::sse_decode(deserializer);
+        let mut var_displayName = <String>::sse_decode(deserializer);
+        let mut var_trackingEnabled = <bool>::sse_decode(deserializer);
+        return crate::api::AppPreferenceDto {
+            package_name: var_packageName,
+            display_name: var_displayName,
+            tracking_enabled: var_trackingEnabled,
+        };
+    }
+}
+
+impl SseDecode for crate::api::AppSettingsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_trackingEnabled = <bool>::sse_decode(deserializer);
+        let mut var_themePreference = <String>::sse_decode(deserializer);
+        let mut var_thresholds = <crate::api::ClassifierThresholdsDto>::sse_decode(deserializer);
+        let mut var_apps = <Vec<crate::api::AppPreferenceDto>>::sse_decode(deserializer);
+        return crate::api::AppSettingsDto {
+            tracking_enabled: var_trackingEnabled,
+            theme_preference: var_themePreference,
+            thresholds: var_thresholds,
+            apps: var_apps,
+        };
+    }
+}
+
+impl SseDecode for crate::api::BackupImportResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_schemaVersion = <u32>::sse_decode(deserializer);
+        let mut var_sessionsImported = <u32>::sse_decode(deserializer);
+        let mut var_scrollEventsImported = <u32>::sse_decode(deserializer);
+        let mut var_achievementsImported = <u32>::sse_decode(deserializer);
+        let mut var_settingsImported = <u32>::sse_decode(deserializer);
+        return crate::api::BackupImportResultDto {
+            schema_version: var_schemaVersion,
+            sessions_imported: var_sessionsImported,
+            scroll_events_imported: var_scrollEventsImported,
+            achievements_imported: var_achievementsImported,
+            settings_imported: var_settingsImported,
+        };
     }
 }
 
@@ -276,6 +760,115 @@ impl SseDecode for crate::api::ClassifierThresholdsDto {
     }
 }
 
+impl SseDecode for crate::api::DailyTrendPointDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_localDate = <String>::sse_decode(deserializer);
+        let mut var_feedMs = <u64>::sse_decode(deserializer);
+        let mut var_doomscrollMs = <u64>::sse_decode(deserializer);
+        let mut var_sessionCount = <u32>::sse_decode(deserializer);
+        let mut var_estimatedTransitions = <u32>::sse_decode(deserializer);
+        return crate::api::DailyTrendPointDto {
+            local_date: var_localDate,
+            feed_ms: var_feedMs,
+            doomscroll_ms: var_doomscrollMs,
+            session_count: var_sessionCount,
+            estimated_transitions: var_estimatedTransitions,
+        };
+    }
+}
+
+impl SseDecode for crate::api::DatabaseInitDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_recoveredSessions = <u32>::sse_decode(deserializer);
+        let mut var_nextSessionId = <u64>::sse_decode(deserializer);
+        return crate::api::DatabaseInitDto {
+            recovered_sessions: var_recoveredSessions,
+            next_session_id: var_nextSessionId,
+        };
+    }
+}
+
+impl SseDecode for crate::api::DayOverDayComparisonDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_todayFeedMs = <u64>::sse_decode(deserializer);
+        let mut var_yesterdayFeedMs = <u64>::sse_decode(deserializer);
+        let mut var_feedDeltaMs = <i64>::sse_decode(deserializer);
+        let mut var_feedDeltaPercent = <Option<f64>>::sse_decode(deserializer);
+        let mut var_todayDoomscrollMs = <u64>::sse_decode(deserializer);
+        let mut var_yesterdayDoomscrollMs = <u64>::sse_decode(deserializer);
+        let mut var_doomscrollDeltaMs = <i64>::sse_decode(deserializer);
+        return crate::api::DayOverDayComparisonDto {
+            today_feed_ms: var_todayFeedMs,
+            yesterday_feed_ms: var_yesterdayFeedMs,
+            feed_delta_ms: var_feedDeltaMs,
+            feed_delta_percent: var_feedDeltaPercent,
+            today_doomscroll_ms: var_todayDoomscrollMs,
+            yesterday_doomscroll_ms: var_yesterdayDoomscrollMs,
+            doomscroll_delta_ms: var_doomscrollDeltaMs,
+        };
+    }
+}
+
+impl SseDecode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for Vec<crate::api::AppBreakdownDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::AppBreakdownDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::AppPreferenceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::AppPreferenceDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::DailyTrendPointDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::DailyTrendPointDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -283,6 +876,18 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::RealityCheckDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::RealityCheckDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -297,6 +902,28 @@ impl SseDecode for Vec<crate::api::SessionSummaryDto> {
             ans_.push(<crate::api::SessionSummaryDto>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for Option<f64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<f64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<i64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
     }
 }
 
@@ -322,12 +949,48 @@ impl SseDecode for Option<u32> {
     }
 }
 
+impl SseDecode for crate::api::RealityCheckDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_description = <String>::sse_decode(deserializer);
+        let mut var_metricLabel = <String>::sse_decode(deserializer);
+        let mut var_category = <String>::sse_decode(deserializer);
+        return crate::api::RealityCheckDto {
+            id: var_id,
+            title: var_title,
+            description: var_description,
+            metric_label: var_metricLabel,
+            category: var_category,
+        };
+    }
+}
+
+impl SseDecode for crate::api::ResetResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_sessionsDeleted = <u64>::sse_decode(deserializer);
+        let mut var_scrollEventsDeleted = <u64>::sse_decode(deserializer);
+        let mut var_dailyStatsDeleted = <u64>::sse_decode(deserializer);
+        let mut var_achievementsDeleted = <u64>::sse_decode(deserializer);
+        return crate::api::ResetResultDto {
+            sessions_deleted: var_sessionsDeleted,
+            scroll_events_deleted: var_scrollEventsDeleted,
+            daily_stats_deleted: var_dailyStatsDeleted,
+            achievements_deleted: var_achievementsDeleted,
+        };
+    }
+}
+
 impl SseDecode for crate::api::SessionSummaryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <u64>::sse_decode(deserializer);
         let mut var_appName = <String>::sse_decode(deserializer);
         let mut var_packageName = <String>::sse_decode(deserializer);
+        let mut var_startWallMs = <i64>::sse_decode(deserializer);
+        let mut var_endWallMs = <Option<i64>>::sse_decode(deserializer);
         let mut var_activeMs = <u64>::sse_decode(deserializer);
         let mut var_estimatedTransitions = <Option<u32>>::sse_decode(deserializer);
         let mut var_classification = <String>::sse_decode(deserializer);
@@ -337,6 +1000,8 @@ impl SseDecode for crate::api::SessionSummaryDto {
             id: var_id,
             app_name: var_appName,
             package_name: var_packageName,
+            start_wall_ms: var_startWallMs,
+            end_wall_ms: var_endWallMs,
             active_ms: var_activeMs,
             estimated_transitions: var_estimatedTransitions,
             classification: var_classification,
@@ -397,13 +1062,6 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
-impl SseDecode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_i32::<NativeEndian>().unwrap()
-    }
-}
-
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -413,11 +1071,22 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        2 => wire__crate__api__get_classifier_thresholds_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__get_recent_sessions_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__get_tracking_status_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__set_classifier_thresholds_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__set_tracking_enabled_impl(port, ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__export_backup_json_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__export_backup_to_file_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__get_analytics_summary_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__get_app_settings_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__get_classifier_thresholds_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__get_reality_check_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__get_recent_sessions_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__get_tracking_status_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__import_backup_from_file_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__import_backup_json_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__init_database_impl(port, ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__reset_all_tracking_data_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__set_app_tracking_enabled_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__set_classifier_thresholds_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__set_theme_preference_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__set_tracking_enabled_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -437,6 +1106,126 @@ fn pde_ffi_dispatcher_sync_impl(
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::AnalyticsSummaryDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.range.into_into_dart().into_dart(),
+            self.start_date.into_into_dart().into_dart(),
+            self.end_date.into_into_dart().into_dart(),
+            self.total_feed_ms.into_into_dart().into_dart(),
+            self.total_doomscroll_ms.into_into_dart().into_dart(),
+            self.session_count.into_into_dart().into_dart(),
+            self.longest_session_ms.into_into_dart().into_dart(),
+            self.average_session_ms.into_into_dart().into_dart(),
+            self.total_estimated_transitions
+                .into_into_dart()
+                .into_dart(),
+            self.transitions_per_minute.into_into_dart().into_dart(),
+            self.has_uncertain_sessions.into_into_dart().into_dart(),
+            self.per_app.into_into_dart().into_dart(),
+            self.daily_series.into_into_dart().into_dart(),
+            self.day_over_day.into_into_dart().into_dart(),
+            self.lifetime_feed_ms.into_into_dart().into_dart(),
+            self.lifetime_doomscroll_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::AnalyticsSummaryDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::AnalyticsSummaryDto>
+    for crate::api::AnalyticsSummaryDto
+{
+    fn into_into_dart(self) -> crate::api::AnalyticsSummaryDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::AppBreakdownDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.package_name.into_into_dart().into_dart(),
+            self.display_name.into_into_dart().into_dart(),
+            self.feed_ms.into_into_dart().into_dart(),
+            self.doomscroll_ms.into_into_dart().into_dart(),
+            self.session_count.into_into_dart().into_dart(),
+            self.estimated_transitions.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::AppBreakdownDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::AppBreakdownDto>
+    for crate::api::AppBreakdownDto
+{
+    fn into_into_dart(self) -> crate::api::AppBreakdownDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::AppPreferenceDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.package_name.into_into_dart().into_dart(),
+            self.display_name.into_into_dart().into_dart(),
+            self.tracking_enabled.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::AppPreferenceDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::AppPreferenceDto>
+    for crate::api::AppPreferenceDto
+{
+    fn into_into_dart(self) -> crate::api::AppPreferenceDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::AppSettingsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.tracking_enabled.into_into_dart().into_dart(),
+            self.theme_preference.into_into_dart().into_dart(),
+            self.thresholds.into_into_dart().into_dart(),
+            self.apps.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::AppSettingsDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::AppSettingsDto> for crate::api::AppSettingsDto {
+    fn into_into_dart(self) -> crate::api::AppSettingsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::BackupImportResultDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.schema_version.into_into_dart().into_dart(),
+            self.sessions_imported.into_into_dart().into_dart(),
+            self.scroll_events_imported.into_into_dart().into_dart(),
+            self.achievements_imported.into_into_dart().into_dart(),
+            self.settings_imported.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::BackupImportResultDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::BackupImportResultDto>
+    for crate::api::BackupImportResultDto
+{
+    fn into_into_dart(self) -> crate::api::BackupImportResultDto {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::ClassifierThresholdsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -460,12 +1249,121 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::ClassifierThresholdsDto>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::DailyTrendPointDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.local_date.into_into_dart().into_dart(),
+            self.feed_ms.into_into_dart().into_dart(),
+            self.doomscroll_ms.into_into_dart().into_dart(),
+            self.session_count.into_into_dart().into_dart(),
+            self.estimated_transitions.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::DailyTrendPointDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::DailyTrendPointDto>
+    for crate::api::DailyTrendPointDto
+{
+    fn into_into_dart(self) -> crate::api::DailyTrendPointDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::DatabaseInitDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.recovered_sessions.into_into_dart().into_dart(),
+            self.next_session_id.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::DatabaseInitDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::DatabaseInitDto>
+    for crate::api::DatabaseInitDto
+{
+    fn into_into_dart(self) -> crate::api::DatabaseInitDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::DayOverDayComparisonDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.today_feed_ms.into_into_dart().into_dart(),
+            self.yesterday_feed_ms.into_into_dart().into_dart(),
+            self.feed_delta_ms.into_into_dart().into_dart(),
+            self.feed_delta_percent.into_into_dart().into_dart(),
+            self.today_doomscroll_ms.into_into_dart().into_dart(),
+            self.yesterday_doomscroll_ms.into_into_dart().into_dart(),
+            self.doomscroll_delta_ms.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::DayOverDayComparisonDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::DayOverDayComparisonDto>
+    for crate::api::DayOverDayComparisonDto
+{
+    fn into_into_dart(self) -> crate::api::DayOverDayComparisonDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::RealityCheckDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.description.into_into_dart().into_dart(),
+            self.metric_label.into_into_dart().into_dart(),
+            self.category.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::RealityCheckDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::RealityCheckDto>
+    for crate::api::RealityCheckDto
+{
+    fn into_into_dart(self) -> crate::api::RealityCheckDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::ResetResultDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.sessions_deleted.into_into_dart().into_dart(),
+            self.scroll_events_deleted.into_into_dart().into_dart(),
+            self.daily_stats_deleted.into_into_dart().into_dart(),
+            self.achievements_deleted.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::ResetResultDto {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ResetResultDto> for crate::api::ResetResultDto {
+    fn into_into_dart(self) -> crate::api::ResetResultDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::SessionSummaryDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
             self.app_name.into_into_dart().into_dart(),
             self.package_name.into_into_dart().into_dart(),
+            self.start_wall_ms.into_into_dart().into_dart(),
+            self.end_wall_ms.into_into_dart().into_dart(),
             self.active_ms.into_into_dart().into_dart(),
             self.estimated_transitions.into_into_dart().into_dart(),
             self.classification.into_into_dart().into_dart(),
@@ -519,6 +1417,70 @@ impl SseEncode for String {
     }
 }
 
+impl SseEncode for crate::api::AnalyticsSummaryDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.range, serializer);
+        <String>::sse_encode(self.start_date, serializer);
+        <String>::sse_encode(self.end_date, serializer);
+        <u64>::sse_encode(self.total_feed_ms, serializer);
+        <u64>::sse_encode(self.total_doomscroll_ms, serializer);
+        <u32>::sse_encode(self.session_count, serializer);
+        <u64>::sse_encode(self.longest_session_ms, serializer);
+        <u64>::sse_encode(self.average_session_ms, serializer);
+        <u32>::sse_encode(self.total_estimated_transitions, serializer);
+        <f64>::sse_encode(self.transitions_per_minute, serializer);
+        <bool>::sse_encode(self.has_uncertain_sessions, serializer);
+        <Vec<crate::api::AppBreakdownDto>>::sse_encode(self.per_app, serializer);
+        <Vec<crate::api::DailyTrendPointDto>>::sse_encode(self.daily_series, serializer);
+        <crate::api::DayOverDayComparisonDto>::sse_encode(self.day_over_day, serializer);
+        <u64>::sse_encode(self.lifetime_feed_ms, serializer);
+        <u64>::sse_encode(self.lifetime_doomscroll_ms, serializer);
+    }
+}
+
+impl SseEncode for crate::api::AppBreakdownDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.package_name, serializer);
+        <String>::sse_encode(self.display_name, serializer);
+        <u64>::sse_encode(self.feed_ms, serializer);
+        <u64>::sse_encode(self.doomscroll_ms, serializer);
+        <u32>::sse_encode(self.session_count, serializer);
+        <u32>::sse_encode(self.estimated_transitions, serializer);
+    }
+}
+
+impl SseEncode for crate::api::AppPreferenceDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.package_name, serializer);
+        <String>::sse_encode(self.display_name, serializer);
+        <bool>::sse_encode(self.tracking_enabled, serializer);
+    }
+}
+
+impl SseEncode for crate::api::AppSettingsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.tracking_enabled, serializer);
+        <String>::sse_encode(self.theme_preference, serializer);
+        <crate::api::ClassifierThresholdsDto>::sse_encode(self.thresholds, serializer);
+        <Vec<crate::api::AppPreferenceDto>>::sse_encode(self.apps, serializer);
+    }
+}
+
+impl SseEncode for crate::api::BackupImportResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.schema_version, serializer);
+        <u32>::sse_encode(self.sessions_imported, serializer);
+        <u32>::sse_encode(self.scroll_events_imported, serializer);
+        <u32>::sse_encode(self.achievements_imported, serializer);
+        <u32>::sse_encode(self.settings_imported, serializer);
+    }
+}
+
 impl SseEncode for bool {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -535,6 +1497,89 @@ impl SseEncode for crate::api::ClassifierThresholdsDto {
     }
 }
 
+impl SseEncode for crate::api::DailyTrendPointDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.local_date, serializer);
+        <u64>::sse_encode(self.feed_ms, serializer);
+        <u64>::sse_encode(self.doomscroll_ms, serializer);
+        <u32>::sse_encode(self.session_count, serializer);
+        <u32>::sse_encode(self.estimated_transitions, serializer);
+    }
+}
+
+impl SseEncode for crate::api::DatabaseInitDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.recovered_sessions, serializer);
+        <u64>::sse_encode(self.next_session_id, serializer);
+    }
+}
+
+impl SseEncode for crate::api::DayOverDayComparisonDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.today_feed_ms, serializer);
+        <u64>::sse_encode(self.yesterday_feed_ms, serializer);
+        <i64>::sse_encode(self.feed_delta_ms, serializer);
+        <Option<f64>>::sse_encode(self.feed_delta_percent, serializer);
+        <u64>::sse_encode(self.today_doomscroll_ms, serializer);
+        <u64>::sse_encode(self.yesterday_doomscroll_ms, serializer);
+        <i64>::sse_encode(self.doomscroll_delta_ms, serializer);
+    }
+}
+
+impl SseEncode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for i32 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for Vec<crate::api::AppBreakdownDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::AppBreakdownDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::AppPreferenceDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::AppPreferenceDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::DailyTrendPointDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::DailyTrendPointDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -545,12 +1590,42 @@ impl SseEncode for Vec<u8> {
     }
 }
 
+impl SseEncode for Vec<crate::api::RealityCheckDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::RealityCheckDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::SessionSummaryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::SessionSummaryDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<f64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <f64>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <i64>::sse_encode(value, serializer);
         }
     }
 }
@@ -575,12 +1650,35 @@ impl SseEncode for Option<u32> {
     }
 }
 
+impl SseEncode for crate::api::RealityCheckDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.description, serializer);
+        <String>::sse_encode(self.metric_label, serializer);
+        <String>::sse_encode(self.category, serializer);
+    }
+}
+
+impl SseEncode for crate::api::ResetResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.sessions_deleted, serializer);
+        <u64>::sse_encode(self.scroll_events_deleted, serializer);
+        <u64>::sse_encode(self.daily_stats_deleted, serializer);
+        <u64>::sse_encode(self.achievements_deleted, serializer);
+    }
+}
+
 impl SseEncode for crate::api::SessionSummaryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u64>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.app_name, serializer);
         <String>::sse_encode(self.package_name, serializer);
+        <i64>::sse_encode(self.start_wall_ms, serializer);
+        <Option<i64>>::sse_encode(self.end_wall_ms, serializer);
         <u64>::sse_encode(self.active_ms, serializer);
         <Option<u32>>::sse_encode(self.estimated_transitions, serializer);
         <String>::sse_encode(self.classification, serializer);
@@ -627,13 +1725,6 @@ impl SseEncode for u8 {
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
-}
-
-impl SseEncode for i32 {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_i32::<NativeEndian>(self).unwrap();
-    }
 }
 
 #[cfg(not(target_family = "wasm"))]

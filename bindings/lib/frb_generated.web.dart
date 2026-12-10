@@ -24,12 +24,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AnalyticsSummaryDto dco_decode_analytics_summary_dto(dynamic raw);
+
+  @protected
+  AppBreakdownDto dco_decode_app_breakdown_dto(dynamic raw);
+
+  @protected
+  AppPreferenceDto dco_decode_app_preference_dto(dynamic raw);
+
+  @protected
+  AppSettingsDto dco_decode_app_settings_dto(dynamic raw);
+
+  @protected
+  BackupImportResultDto dco_decode_backup_import_result_dto(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
   ClassifierThresholdsDto dco_decode_box_autoadd_classifier_thresholds_dto(
     dynamic raw,
   );
+
+  @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
   SessionSummaryDto dco_decode_box_autoadd_session_summary_dto(dynamic raw);
@@ -41,10 +62,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ClassifierThresholdsDto dco_decode_classifier_thresholds_dto(dynamic raw);
 
   @protected
+  DailyTrendPointDto dco_decode_daily_trend_point_dto(dynamic raw);
+
+  @protected
+  DatabaseInitDto dco_decode_database_init_dto(dynamic raw);
+
+  @protected
+  DayOverDayComparisonDto dco_decode_day_over_day_comparison_dto(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  List<AppBreakdownDto> dco_decode_list_app_breakdown_dto(dynamic raw);
+
+  @protected
+  List<AppPreferenceDto> dco_decode_list_app_preference_dto(dynamic raw);
+
+  @protected
+  List<DailyTrendPointDto> dco_decode_list_daily_trend_point_dto(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<RealityCheckDto> dco_decode_list_reality_check_dto(dynamic raw);
+
+  @protected
   List<SessionSummaryDto> dco_decode_list_session_summary_dto(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   SessionSummaryDto? dco_decode_opt_box_autoadd_session_summary_dto(
@@ -53,6 +110,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  RealityCheckDto dco_decode_reality_check_dto(dynamic raw);
+
+  @protected
+  ResetResultDto dco_decode_reset_result_dto(dynamic raw);
 
   @protected
   SessionSummaryDto dco_decode_session_summary_dto(dynamic raw);
@@ -76,12 +139,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AnalyticsSummaryDto sse_decode_analytics_summary_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AppBreakdownDto sse_decode_app_breakdown_dto(SseDeserializer deserializer);
+
+  @protected
+  AppPreferenceDto sse_decode_app_preference_dto(SseDeserializer deserializer);
+
+  @protected
+  AppSettingsDto sse_decode_app_settings_dto(SseDeserializer deserializer);
+
+  @protected
+  BackupImportResultDto sse_decode_backup_import_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   ClassifierThresholdsDto sse_decode_box_autoadd_classifier_thresholds_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   SessionSummaryDto sse_decode_box_autoadd_session_summary_dto(
@@ -97,12 +185,60 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DailyTrendPointDto sse_decode_daily_trend_point_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DatabaseInitDto sse_decode_database_init_dto(SseDeserializer deserializer);
+
+  @protected
+  DayOverDayComparisonDto sse_decode_day_over_day_comparison_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  List<AppBreakdownDto> sse_decode_list_app_breakdown_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<AppPreferenceDto> sse_decode_list_app_preference_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DailyTrendPointDto> sse_decode_list_daily_trend_point_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<RealityCheckDto> sse_decode_list_reality_check_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<SessionSummaryDto> sse_decode_list_session_summary_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   SessionSummaryDto? sse_decode_opt_box_autoadd_session_summary_dto(
@@ -111,6 +247,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  RealityCheckDto sse_decode_reality_check_dto(SseDeserializer deserializer);
+
+  @protected
+  ResetResultDto sse_decode_reset_result_dto(SseDeserializer deserializer);
 
   @protected
   SessionSummaryDto sse_decode_session_summary_dto(
@@ -135,10 +277,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
+  void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
-  void sse_encode_String(String self, SseSerializer serializer);
+  void sse_encode_analytics_summary_dto(
+    AnalyticsSummaryDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_app_breakdown_dto(
+    AppBreakdownDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_app_preference_dto(
+    AppPreferenceDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_app_settings_dto(
+    AppSettingsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_backup_import_result_dto(
+    BackupImportResultDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
@@ -146,6 +315,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_classifier_thresholds_dto(
     ClassifierThresholdsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
     SseSerializer serializer,
   );
 
@@ -165,14 +343,74 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_daily_trend_point_dto(
+    DailyTrendPointDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_database_init_dto(
+    DatabaseInitDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_day_over_day_comparison_dto(
+    DayOverDayComparisonDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_app_breakdown_dto(
+    List<AppBreakdownDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_app_preference_dto(
+    List<AppPreferenceDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_daily_trend_point_dto(
+    List<DailyTrendPointDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_list_reality_check_dto(
+    List<RealityCheckDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_session_summary_dto(
     List<SessionSummaryDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
     SseSerializer serializer,
   );
 
@@ -184,6 +422,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_reality_check_dto(
+    RealityCheckDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_reset_result_dto(
+    ResetResultDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_session_summary_dto(
@@ -208,9 +458,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
 }
 
 // Section: wire_class

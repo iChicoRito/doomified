@@ -50,5 +50,53 @@ void main() {
 
     final recent = await getRecentSessions(limit: 10);
     expect(recent, isEmpty);
+
+    // Phase 3 SQLite persistence, analytics, Reality Check, backup, and reset.
+    final tempDir = Directory.systemTemp.createTempSync('doomscroll_frb_test_');
+    addTearDown(() {
+      try {
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      } catch (_) {
+        // On Windows the process-global SQLite handle stays open until test exit.
+      }
+    });
+    final dbPath = '${tempDir.path}${Platform.pathSeparator}test.db';
+    final initRes = await initDatabase(dbPath: dbPath, tzOffsetMinutes: 0);
+    expect(initRes.recoveredSessions, 0);
+
+    final settings = await getAppSettings();
+    expect(settings.trackingEnabled, isTrue);
+    expect(settings.themePreference, 'system');
+    expect(settings.apps.length, 3);
+
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final summary = await getAnalyticsSummary(
+      range: 'day',
+      nowWallMs: nowMs,
+      tzOffsetMinutes: 0,
+    );
+    expect(summary.totalFeedMs, BigInt.zero);
+    expect(summary.perApp.length, 3);
+
+    final reality = await getRealityCheck(
+      range: 'day',
+      nowWallMs: nowMs,
+      tzOffsetMinutes: 0,
+    );
+    expect(reality, isNotEmpty);
+    expect(reality.first.id, 'clean_slate');
+
+    final backupJson = await exportBackupJson();
+    expect(backupJson, contains('"schema_version": 1'));
+    final imported = await importBackupJson(
+      payload: backupJson,
+      tzOffsetMinutes: 0,
+    );
+    expect(imported.schemaVersion, 1);
+
+    final resetRes = await resetAllTrackingData(confirm: true);
+    expect(resetRes.sessionsDeleted, BigInt.zero);
   });
 }

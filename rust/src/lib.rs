@@ -1,10 +1,13 @@
 mod frb_generated; /* AUTO INJECTED BY flutter_rust_bridge. This line may not be accurate, and you can change it according to your needs. */
+pub mod analytics;
 pub mod api;
 pub mod bridge_kotlin;
 pub mod classifier;
+pub mod database;
 pub mod detectors;
 pub mod engine;
 pub mod events;
+pub mod reality_check;
 pub mod sessions;
 
 uniffi::setup_scaffolding!();

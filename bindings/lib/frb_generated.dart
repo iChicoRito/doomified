@@ -64,7 +64,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1973673241;
+  int get rustContentHash => 825043259;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -78,7 +78,25 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 abstract class RustLibApi extends BaseApi {
   String crateApiCoreScaffoldStatus();
 
+  Future<String> crateApiExportBackupJson();
+
+  Future<int> crateApiExportBackupToFile({required String path});
+
+  Future<AnalyticsSummaryDto> crateApiGetAnalyticsSummary({
+    required String range,
+    required PlatformInt64 nowWallMs,
+    required int tzOffsetMinutes,
+  });
+
+  Future<AppSettingsDto> crateApiGetAppSettings();
+
   Future<ClassifierThresholdsDto> crateApiGetClassifierThresholds();
+
+  Future<List<RealityCheckDto>> crateApiGetRealityCheck({
+    required String range,
+    required PlatformInt64 nowWallMs,
+    required int tzOffsetMinutes,
+  });
 
   Future<List<SessionSummaryDto>> crateApiGetRecentSessions({
     required int limit,
@@ -86,9 +104,33 @@ abstract class RustLibApi extends BaseApi {
 
   Future<TrackingStatusDto> crateApiGetTrackingStatus();
 
+  Future<BackupImportResultDto> crateApiImportBackupFromFile({
+    required String path,
+    required int tzOffsetMinutes,
+  });
+
+  Future<BackupImportResultDto> crateApiImportBackupJson({
+    required String payload,
+    required int tzOffsetMinutes,
+  });
+
+  Future<DatabaseInitDto> crateApiInitDatabase({
+    required String dbPath,
+    required int tzOffsetMinutes,
+  });
+
+  Future<ResetResultDto> crateApiResetAllTrackingData({required bool confirm});
+
+  Future<void> crateApiSetAppTrackingEnabled({
+    required String packageName,
+    required bool enabled,
+  });
+
   Future<void> crateApiSetClassifierThresholds({
     required ClassifierThresholdsDto thresholds,
   });
+
+  Future<void> crateApiSetThemePreference({required String theme});
 
   Future<void> crateApiSetTrackingEnabled({required bool enabled});
 }
@@ -124,7 +166,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "core_scaffold_status", argNames: []);
 
   @override
-  Future<ClassifierThresholdsDto> crateApiGetClassifierThresholds() {
+  Future<String> crateApiExportBackupJson() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -133,6 +175,127 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             generalizedFrbRustBinding,
             serializer,
             funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiExportBackupJsonConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiExportBackupJsonConstMeta =>
+      const TaskConstMeta(debugName: "export_backup_json", argNames: []);
+
+  @override
+  Future<int> crateApiExportBackupToFile({required String path}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiExportBackupToFileConstMeta,
+        argValues: [path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiExportBackupToFileConstMeta => const TaskConstMeta(
+    debugName: "export_backup_to_file",
+    argNames: ["path"],
+  );
+
+  @override
+  Future<AnalyticsSummaryDto> crateApiGetAnalyticsSummary({
+    required String range,
+    required PlatformInt64 nowWallMs,
+    required int tzOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(range, serializer);
+          sse_encode_i_64(nowWallMs, serializer);
+          sse_encode_i_32(tzOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_analytics_summary_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiGetAnalyticsSummaryConstMeta,
+        argValues: [range, nowWallMs, tzOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiGetAnalyticsSummaryConstMeta =>
+      const TaskConstMeta(
+        debugName: "get_analytics_summary",
+        argNames: ["range", "nowWallMs", "tzOffsetMinutes"],
+      );
+
+  @override
+  Future<AppSettingsDto> crateApiGetAppSettings() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_app_settings_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiGetAppSettingsConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiGetAppSettingsConstMeta =>
+      const TaskConstMeta(debugName: "get_app_settings", argNames: []);
+
+  @override
+  Future<ClassifierThresholdsDto> crateApiGetClassifierThresholds() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
             port: port_,
           );
         },
@@ -151,6 +314,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "get_classifier_thresholds", argNames: []);
 
   @override
+  Future<List<RealityCheckDto>> crateApiGetRealityCheck({
+    required String range,
+    required PlatformInt64 nowWallMs,
+    required int tzOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(range, serializer);
+          sse_encode_i_64(nowWallMs, serializer);
+          sse_encode_i_32(tzOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_reality_check_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiGetRealityCheckConstMeta,
+        argValues: [range, nowWallMs, tzOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiGetRealityCheckConstMeta => const TaskConstMeta(
+    debugName: "get_reality_check",
+    argNames: ["range", "nowWallMs", "tzOffsetMinutes"],
+  );
+
+  @override
   Future<List<SessionSummaryDto>> crateApiGetRecentSessions({
     required int limit,
   }) {
@@ -162,7 +361,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 8,
             port: port_,
           );
         },
@@ -191,7 +390,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 9,
             port: port_,
           );
         },
@@ -210,6 +409,175 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "get_tracking_status", argNames: []);
 
   @override
+  Future<BackupImportResultDto> crateApiImportBackupFromFile({
+    required String path,
+    required int tzOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_i_32(tzOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_backup_import_result_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiImportBackupFromFileConstMeta,
+        argValues: [path, tzOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportBackupFromFileConstMeta =>
+      const TaskConstMeta(
+        debugName: "import_backup_from_file",
+        argNames: ["path", "tzOffsetMinutes"],
+      );
+
+  @override
+  Future<BackupImportResultDto> crateApiImportBackupJson({
+    required String payload,
+    required int tzOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(payload, serializer);
+          sse_encode_i_32(tzOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_backup_import_result_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiImportBackupJsonConstMeta,
+        argValues: [payload, tzOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiImportBackupJsonConstMeta => const TaskConstMeta(
+    debugName: "import_backup_json",
+    argNames: ["payload", "tzOffsetMinutes"],
+  );
+
+  @override
+  Future<DatabaseInitDto> crateApiInitDatabase({
+    required String dbPath,
+    required int tzOffsetMinutes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(dbPath, serializer);
+          sse_encode_i_32(tzOffsetMinutes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_database_init_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiInitDatabaseConstMeta,
+        argValues: [dbPath, tzOffsetMinutes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiInitDatabaseConstMeta => const TaskConstMeta(
+    debugName: "init_database",
+    argNames: ["dbPath", "tzOffsetMinutes"],
+  );
+
+  @override
+  Future<ResetResultDto> crateApiResetAllTrackingData({required bool confirm}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(confirm, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_reset_result_dto,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiResetAllTrackingDataConstMeta,
+        argValues: [confirm],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiResetAllTrackingDataConstMeta =>
+      const TaskConstMeta(
+        debugName: "reset_all_tracking_data",
+        argNames: ["confirm"],
+      );
+
+  @override
+  Future<void> crateApiSetAppTrackingEnabled({
+    required String packageName,
+    required bool enabled,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(packageName, serializer);
+          sse_encode_bool(enabled, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiSetAppTrackingEnabledConstMeta,
+        argValues: [packageName, enabled],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSetAppTrackingEnabledConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_app_tracking_enabled",
+        argNames: ["packageName", "enabled"],
+      );
+
+  @override
   Future<void> crateApiSetClassifierThresholds({
     required ClassifierThresholdsDto thresholds,
   }) {
@@ -224,13 +592,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 15,
             port: port_,
           );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
-          decodeErrorData: null,
+          decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiSetClassifierThresholdsConstMeta,
         argValues: [thresholds],
@@ -246,6 +614,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiSetThemePreference({required String theme}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(theme, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiSetThemePreferenceConstMeta,
+        argValues: [theme],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSetThemePreferenceConstMeta => const TaskConstMeta(
+    debugName: "set_theme_preference",
+    argNames: ["theme"],
+  );
+
+  @override
   Future<void> crateApiSetTrackingEnabled({required bool enabled}) {
     return handler.executeNormal(
       NormalTask(
@@ -255,13 +653,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 17,
             port: port_,
           );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
-          decodeErrorData: null,
+          decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiSetTrackingEnabledConstMeta,
         argValues: [enabled],
@@ -282,6 +680,90 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AnalyticsSummaryDto dco_decode_analytics_summary_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 16)
+      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    return AnalyticsSummaryDto(
+      range: dco_decode_String(arr[0]),
+      startDate: dco_decode_String(arr[1]),
+      endDate: dco_decode_String(arr[2]),
+      totalFeedMs: dco_decode_u_64(arr[3]),
+      totalDoomscrollMs: dco_decode_u_64(arr[4]),
+      sessionCount: dco_decode_u_32(arr[5]),
+      longestSessionMs: dco_decode_u_64(arr[6]),
+      averageSessionMs: dco_decode_u_64(arr[7]),
+      totalEstimatedTransitions: dco_decode_u_32(arr[8]),
+      transitionsPerMinute: dco_decode_f_64(arr[9]),
+      hasUncertainSessions: dco_decode_bool(arr[10]),
+      perApp: dco_decode_list_app_breakdown_dto(arr[11]),
+      dailySeries: dco_decode_list_daily_trend_point_dto(arr[12]),
+      dayOverDay: dco_decode_day_over_day_comparison_dto(arr[13]),
+      lifetimeFeedMs: dco_decode_u_64(arr[14]),
+      lifetimeDoomscrollMs: dco_decode_u_64(arr[15]),
+    );
+  }
+
+  @protected
+  AppBreakdownDto dco_decode_app_breakdown_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return AppBreakdownDto(
+      packageName: dco_decode_String(arr[0]),
+      displayName: dco_decode_String(arr[1]),
+      feedMs: dco_decode_u_64(arr[2]),
+      doomscrollMs: dco_decode_u_64(arr[3]),
+      sessionCount: dco_decode_u_32(arr[4]),
+      estimatedTransitions: dco_decode_u_32(arr[5]),
+    );
+  }
+
+  @protected
+  AppPreferenceDto dco_decode_app_preference_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return AppPreferenceDto(
+      packageName: dco_decode_String(arr[0]),
+      displayName: dco_decode_String(arr[1]),
+      trackingEnabled: dco_decode_bool(arr[2]),
+    );
+  }
+
+  @protected
+  AppSettingsDto dco_decode_app_settings_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return AppSettingsDto(
+      trackingEnabled: dco_decode_bool(arr[0]),
+      themePreference: dco_decode_String(arr[1]),
+      thresholds: dco_decode_classifier_thresholds_dto(arr[2]),
+      apps: dco_decode_list_app_preference_dto(arr[3]),
+    );
+  }
+
+  @protected
+  BackupImportResultDto dco_decode_backup_import_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return BackupImportResultDto(
+      schemaVersion: dco_decode_u_32(arr[0]),
+      sessionsImported: dco_decode_u_32(arr[1]),
+      scrollEventsImported: dco_decode_u_32(arr[2]),
+      achievementsImported: dco_decode_u_32(arr[3]),
+      settingsImported: dco_decode_u_32(arr[4]),
+    );
+  }
+
+  @protected
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
@@ -293,6 +775,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_classifier_thresholds_dto(raw);
+  }
+
+  @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_i_64(raw);
   }
 
   @protected
@@ -321,15 +815,115 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DailyTrendPointDto dco_decode_daily_trend_point_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return DailyTrendPointDto(
+      localDate: dco_decode_String(arr[0]),
+      feedMs: dco_decode_u_64(arr[1]),
+      doomscrollMs: dco_decode_u_64(arr[2]),
+      sessionCount: dco_decode_u_32(arr[3]),
+      estimatedTransitions: dco_decode_u_32(arr[4]),
+    );
+  }
+
+  @protected
+  DatabaseInitDto dco_decode_database_init_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return DatabaseInitDto(
+      recoveredSessions: dco_decode_u_32(arr[0]),
+      nextSessionId: dco_decode_u_64(arr[1]),
+    );
+  }
+
+  @protected
+  DayOverDayComparisonDto dco_decode_day_over_day_comparison_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return DayOverDayComparisonDto(
+      todayFeedMs: dco_decode_u_64(arr[0]),
+      yesterdayFeedMs: dco_decode_u_64(arr[1]),
+      feedDeltaMs: dco_decode_i_64(arr[2]),
+      feedDeltaPercent: dco_decode_opt_box_autoadd_f_64(arr[3]),
+      todayDoomscrollMs: dco_decode_u_64(arr[4]),
+      yesterdayDoomscrollMs: dco_decode_u_64(arr[5]),
+      doomscrollDeltaMs: dco_decode_i_64(arr[6]),
+    );
+  }
+
+  @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
+  }
+
+  @protected
+  List<AppBreakdownDto> dco_decode_list_app_breakdown_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_app_breakdown_dto).toList();
+  }
+
+  @protected
+  List<AppPreferenceDto> dco_decode_list_app_preference_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_app_preference_dto).toList();
+  }
+
+  @protected
+  List<DailyTrendPointDto> dco_decode_list_daily_trend_point_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_daily_trend_point_dto)
+        .toList();
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
   }
 
   @protected
+  List<RealityCheckDto> dco_decode_list_reality_check_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_reality_check_dto).toList();
+  }
+
+  @protected
   List<SessionSummaryDto> dco_decode_list_session_summary_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_session_summary_dto).toList();
+  }
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
+  }
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
   }
 
   @protected
@@ -347,20 +941,51 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RealityCheckDto dco_decode_reality_check_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return RealityCheckDto(
+      id: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      description: dco_decode_String(arr[2]),
+      metricLabel: dco_decode_String(arr[3]),
+      category: dco_decode_String(arr[4]),
+    );
+  }
+
+  @protected
+  ResetResultDto dco_decode_reset_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ResetResultDto(
+      sessionsDeleted: dco_decode_u_64(arr[0]),
+      scrollEventsDeleted: dco_decode_u_64(arr[1]),
+      dailyStatsDeleted: dco_decode_u_64(arr[2]),
+      achievementsDeleted: dco_decode_u_64(arr[3]),
+    );
+  }
+
+  @protected
   SessionSummaryDto dco_decode_session_summary_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return SessionSummaryDto(
       id: dco_decode_u_64(arr[0]),
       appName: dco_decode_String(arr[1]),
       packageName: dco_decode_String(arr[2]),
-      activeMs: dco_decode_u_64(arr[3]),
-      estimatedTransitions: dco_decode_opt_box_autoadd_u_32(arr[4]),
-      classification: dco_decode_String(arr[5]),
-      isClassificationUncertain: dco_decode_bool(arr[6]),
-      confidence: dco_decode_String(arr[7]),
+      startWallMs: dco_decode_i_64(arr[3]),
+      endWallMs: dco_decode_opt_box_autoadd_i_64(arr[4]),
+      activeMs: dco_decode_u_64(arr[5]),
+      estimatedTransitions: dco_decode_opt_box_autoadd_u_32(arr[6]),
+      classification: dco_decode_String(arr[7]),
+      isClassificationUncertain: dco_decode_bool(arr[8]),
+      confidence: dco_decode_String(arr[9]),
     );
   }
 
@@ -414,6 +1039,113 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AnalyticsSummaryDto sse_decode_analytics_summary_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_range = sse_decode_String(deserializer);
+    var var_startDate = sse_decode_String(deserializer);
+    var var_endDate = sse_decode_String(deserializer);
+    var var_totalFeedMs = sse_decode_u_64(deserializer);
+    var var_totalDoomscrollMs = sse_decode_u_64(deserializer);
+    var var_sessionCount = sse_decode_u_32(deserializer);
+    var var_longestSessionMs = sse_decode_u_64(deserializer);
+    var var_averageSessionMs = sse_decode_u_64(deserializer);
+    var var_totalEstimatedTransitions = sse_decode_u_32(deserializer);
+    var var_transitionsPerMinute = sse_decode_f_64(deserializer);
+    var var_hasUncertainSessions = sse_decode_bool(deserializer);
+    var var_perApp = sse_decode_list_app_breakdown_dto(deserializer);
+    var var_dailySeries = sse_decode_list_daily_trend_point_dto(deserializer);
+    var var_dayOverDay = sse_decode_day_over_day_comparison_dto(deserializer);
+    var var_lifetimeFeedMs = sse_decode_u_64(deserializer);
+    var var_lifetimeDoomscrollMs = sse_decode_u_64(deserializer);
+    return AnalyticsSummaryDto(
+      range: var_range,
+      startDate: var_startDate,
+      endDate: var_endDate,
+      totalFeedMs: var_totalFeedMs,
+      totalDoomscrollMs: var_totalDoomscrollMs,
+      sessionCount: var_sessionCount,
+      longestSessionMs: var_longestSessionMs,
+      averageSessionMs: var_averageSessionMs,
+      totalEstimatedTransitions: var_totalEstimatedTransitions,
+      transitionsPerMinute: var_transitionsPerMinute,
+      hasUncertainSessions: var_hasUncertainSessions,
+      perApp: var_perApp,
+      dailySeries: var_dailySeries,
+      dayOverDay: var_dayOverDay,
+      lifetimeFeedMs: var_lifetimeFeedMs,
+      lifetimeDoomscrollMs: var_lifetimeDoomscrollMs,
+    );
+  }
+
+  @protected
+  AppBreakdownDto sse_decode_app_breakdown_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_packageName = sse_decode_String(deserializer);
+    var var_displayName = sse_decode_String(deserializer);
+    var var_feedMs = sse_decode_u_64(deserializer);
+    var var_doomscrollMs = sse_decode_u_64(deserializer);
+    var var_sessionCount = sse_decode_u_32(deserializer);
+    var var_estimatedTransitions = sse_decode_u_32(deserializer);
+    return AppBreakdownDto(
+      packageName: var_packageName,
+      displayName: var_displayName,
+      feedMs: var_feedMs,
+      doomscrollMs: var_doomscrollMs,
+      sessionCount: var_sessionCount,
+      estimatedTransitions: var_estimatedTransitions,
+    );
+  }
+
+  @protected
+  AppPreferenceDto sse_decode_app_preference_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_packageName = sse_decode_String(deserializer);
+    var var_displayName = sse_decode_String(deserializer);
+    var var_trackingEnabled = sse_decode_bool(deserializer);
+    return AppPreferenceDto(
+      packageName: var_packageName,
+      displayName: var_displayName,
+      trackingEnabled: var_trackingEnabled,
+    );
+  }
+
+  @protected
+  AppSettingsDto sse_decode_app_settings_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_trackingEnabled = sse_decode_bool(deserializer);
+    var var_themePreference = sse_decode_String(deserializer);
+    var var_thresholds = sse_decode_classifier_thresholds_dto(deserializer);
+    var var_apps = sse_decode_list_app_preference_dto(deserializer);
+    return AppSettingsDto(
+      trackingEnabled: var_trackingEnabled,
+      themePreference: var_themePreference,
+      thresholds: var_thresholds,
+      apps: var_apps,
+    );
+  }
+
+  @protected
+  BackupImportResultDto sse_decode_backup_import_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_schemaVersion = sse_decode_u_32(deserializer);
+    var var_sessionsImported = sse_decode_u_32(deserializer);
+    var var_scrollEventsImported = sse_decode_u_32(deserializer);
+    var var_achievementsImported = sse_decode_u_32(deserializer);
+    var var_settingsImported = sse_decode_u_32(deserializer);
+    return BackupImportResultDto(
+      schemaVersion: var_schemaVersion,
+      sessionsImported: var_sessionsImported,
+      scrollEventsImported: var_scrollEventsImported,
+      achievementsImported: var_achievementsImported,
+      settingsImported: var_settingsImported,
+    );
+  }
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
@@ -425,6 +1157,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_classifier_thresholds_dto(deserializer));
+  }
+
+  @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_f_64(deserializer));
+  }
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_i_64(deserializer));
   }
 
   @protected
@@ -457,10 +1201,137 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DailyTrendPointDto sse_decode_daily_trend_point_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_localDate = sse_decode_String(deserializer);
+    var var_feedMs = sse_decode_u_64(deserializer);
+    var var_doomscrollMs = sse_decode_u_64(deserializer);
+    var var_sessionCount = sse_decode_u_32(deserializer);
+    var var_estimatedTransitions = sse_decode_u_32(deserializer);
+    return DailyTrendPointDto(
+      localDate: var_localDate,
+      feedMs: var_feedMs,
+      doomscrollMs: var_doomscrollMs,
+      sessionCount: var_sessionCount,
+      estimatedTransitions: var_estimatedTransitions,
+    );
+  }
+
+  @protected
+  DatabaseInitDto sse_decode_database_init_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_recoveredSessions = sse_decode_u_32(deserializer);
+    var var_nextSessionId = sse_decode_u_64(deserializer);
+    return DatabaseInitDto(
+      recoveredSessions: var_recoveredSessions,
+      nextSessionId: var_nextSessionId,
+    );
+  }
+
+  @protected
+  DayOverDayComparisonDto sse_decode_day_over_day_comparison_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_todayFeedMs = sse_decode_u_64(deserializer);
+    var var_yesterdayFeedMs = sse_decode_u_64(deserializer);
+    var var_feedDeltaMs = sse_decode_i_64(deserializer);
+    var var_feedDeltaPercent = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_todayDoomscrollMs = sse_decode_u_64(deserializer);
+    var var_yesterdayDoomscrollMs = sse_decode_u_64(deserializer);
+    var var_doomscrollDeltaMs = sse_decode_i_64(deserializer);
+    return DayOverDayComparisonDto(
+      todayFeedMs: var_todayFeedMs,
+      yesterdayFeedMs: var_yesterdayFeedMs,
+      feedDeltaMs: var_feedDeltaMs,
+      feedDeltaPercent: var_feedDeltaPercent,
+      todayDoomscrollMs: var_todayDoomscrollMs,
+      yesterdayDoomscrollMs: var_yesterdayDoomscrollMs,
+      doomscrollDeltaMs: var_doomscrollDeltaMs,
+    );
+  }
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
+  }
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
+  }
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  List<AppBreakdownDto> sse_decode_list_app_breakdown_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <AppBreakdownDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_app_breakdown_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<AppPreferenceDto> sse_decode_list_app_preference_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <AppPreferenceDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_app_preference_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DailyTrendPointDto> sse_decode_list_daily_trend_point_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DailyTrendPointDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_daily_trend_point_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<RealityCheckDto> sse_decode_list_reality_check_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <RealityCheckDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_reality_check_dto(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -475,6 +1346,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ans_.add(sse_decode_session_summary_dto(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_f_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_i_64(deserializer));
+    } else {
+      return null;
+    }
   }
 
   @protected
@@ -502,6 +1395,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RealityCheckDto sse_decode_reality_check_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_description = sse_decode_String(deserializer);
+    var var_metricLabel = sse_decode_String(deserializer);
+    var var_category = sse_decode_String(deserializer);
+    return RealityCheckDto(
+      id: var_id,
+      title: var_title,
+      description: var_description,
+      metricLabel: var_metricLabel,
+      category: var_category,
+    );
+  }
+
+  @protected
+  ResetResultDto sse_decode_reset_result_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_sessionsDeleted = sse_decode_u_64(deserializer);
+    var var_scrollEventsDeleted = sse_decode_u_64(deserializer);
+    var var_dailyStatsDeleted = sse_decode_u_64(deserializer);
+    var var_achievementsDeleted = sse_decode_u_64(deserializer);
+    return ResetResultDto(
+      sessionsDeleted: var_sessionsDeleted,
+      scrollEventsDeleted: var_scrollEventsDeleted,
+      dailyStatsDeleted: var_dailyStatsDeleted,
+      achievementsDeleted: var_achievementsDeleted,
+    );
+  }
+
+  @protected
   SessionSummaryDto sse_decode_session_summary_dto(
     SseDeserializer deserializer,
   ) {
@@ -509,6 +1434,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_u_64(deserializer);
     var var_appName = sse_decode_String(deserializer);
     var var_packageName = sse_decode_String(deserializer);
+    var var_startWallMs = sse_decode_i_64(deserializer);
+    var var_endWallMs = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_activeMs = sse_decode_u_64(deserializer);
     var var_estimatedTransitions = sse_decode_opt_box_autoadd_u_32(
       deserializer,
@@ -520,6 +1447,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       id: var_id,
       appName: var_appName,
       packageName: var_packageName,
+      startWallMs: var_startWallMs,
+      endWallMs: var_endWallMs,
       activeMs: var_activeMs,
       estimatedTransitions: var_estimatedTransitions,
       classification: var_classification,
@@ -579,15 +1508,83 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
-  }
-
-  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
+
+  @protected
+  void sse_encode_analytics_summary_dto(
+    AnalyticsSummaryDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.range, serializer);
+    sse_encode_String(self.startDate, serializer);
+    sse_encode_String(self.endDate, serializer);
+    sse_encode_u_64(self.totalFeedMs, serializer);
+    sse_encode_u_64(self.totalDoomscrollMs, serializer);
+    sse_encode_u_32(self.sessionCount, serializer);
+    sse_encode_u_64(self.longestSessionMs, serializer);
+    sse_encode_u_64(self.averageSessionMs, serializer);
+    sse_encode_u_32(self.totalEstimatedTransitions, serializer);
+    sse_encode_f_64(self.transitionsPerMinute, serializer);
+    sse_encode_bool(self.hasUncertainSessions, serializer);
+    sse_encode_list_app_breakdown_dto(self.perApp, serializer);
+    sse_encode_list_daily_trend_point_dto(self.dailySeries, serializer);
+    sse_encode_day_over_day_comparison_dto(self.dayOverDay, serializer);
+    sse_encode_u_64(self.lifetimeFeedMs, serializer);
+    sse_encode_u_64(self.lifetimeDoomscrollMs, serializer);
+  }
+
+  @protected
+  void sse_encode_app_breakdown_dto(
+    AppBreakdownDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.packageName, serializer);
+    sse_encode_String(self.displayName, serializer);
+    sse_encode_u_64(self.feedMs, serializer);
+    sse_encode_u_64(self.doomscrollMs, serializer);
+    sse_encode_u_32(self.sessionCount, serializer);
+    sse_encode_u_32(self.estimatedTransitions, serializer);
+  }
+
+  @protected
+  void sse_encode_app_preference_dto(
+    AppPreferenceDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.packageName, serializer);
+    sse_encode_String(self.displayName, serializer);
+    sse_encode_bool(self.trackingEnabled, serializer);
+  }
+
+  @protected
+  void sse_encode_app_settings_dto(
+    AppSettingsDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.trackingEnabled, serializer);
+    sse_encode_String(self.themePreference, serializer);
+    sse_encode_classifier_thresholds_dto(self.thresholds, serializer);
+    sse_encode_list_app_preference_dto(self.apps, serializer);
+  }
+
+  @protected
+  void sse_encode_backup_import_result_dto(
+    BackupImportResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.schemaVersion, serializer);
+    sse_encode_u_32(self.sessionsImported, serializer);
+    sse_encode_u_32(self.scrollEventsImported, serializer);
+    sse_encode_u_32(self.achievementsImported, serializer);
+    sse_encode_u_32(self.settingsImported, serializer);
   }
 
   @protected
@@ -603,6 +1600,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_classifier_thresholds_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_i_64(
+    PlatformInt64 self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self, serializer);
   }
 
   @protected
@@ -632,6 +1644,98 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_daily_trend_point_dto(
+    DailyTrendPointDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.localDate, serializer);
+    sse_encode_u_64(self.feedMs, serializer);
+    sse_encode_u_64(self.doomscrollMs, serializer);
+    sse_encode_u_32(self.sessionCount, serializer);
+    sse_encode_u_32(self.estimatedTransitions, serializer);
+  }
+
+  @protected
+  void sse_encode_database_init_dto(
+    DatabaseInitDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.recoveredSessions, serializer);
+    sse_encode_u_64(self.nextSessionId, serializer);
+  }
+
+  @protected
+  void sse_encode_day_over_day_comparison_dto(
+    DayOverDayComparisonDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self.todayFeedMs, serializer);
+    sse_encode_u_64(self.yesterdayFeedMs, serializer);
+    sse_encode_i_64(self.feedDeltaMs, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.feedDeltaPercent, serializer);
+    sse_encode_u_64(self.todayDoomscrollMs, serializer);
+    sse_encode_u_64(self.yesterdayDoomscrollMs, serializer);
+    sse_encode_i_64(self.doomscrollDeltaMs, serializer);
+  }
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
+  }
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_list_app_breakdown_dto(
+    List<AppBreakdownDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_app_breakdown_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_app_preference_dto(
+    List<AppPreferenceDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_app_preference_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_daily_trend_point_dto(
+    List<DailyTrendPointDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_daily_trend_point_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -639,6 +1743,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_reality_check_dto(
+    List<RealityCheckDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_reality_check_dto(item, serializer);
+    }
   }
 
   @protected
@@ -650,6 +1766,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_session_summary_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_f_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(
+    PlatformInt64? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_i_64(self, serializer);
     }
   }
 
@@ -677,6 +1816,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_reality_check_dto(
+    RealityCheckDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.description, serializer);
+    sse_encode_String(self.metricLabel, serializer);
+    sse_encode_String(self.category, serializer);
+  }
+
+  @protected
+  void sse_encode_reset_result_dto(
+    ResetResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self.sessionsDeleted, serializer);
+    sse_encode_u_64(self.scrollEventsDeleted, serializer);
+    sse_encode_u_64(self.dailyStatsDeleted, serializer);
+    sse_encode_u_64(self.achievementsDeleted, serializer);
+  }
+
+  @protected
   void sse_encode_session_summary_dto(
     SessionSummaryDto self,
     SseSerializer serializer,
@@ -685,6 +1849,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.id, serializer);
     sse_encode_String(self.appName, serializer);
     sse_encode_String(self.packageName, serializer);
+    sse_encode_i_64(self.startWallMs, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.endWallMs, serializer);
     sse_encode_u_64(self.activeMs, serializer);
     sse_encode_opt_box_autoadd_u_32(self.estimatedTransitions, serializer);
     sse_encode_String(self.classification, serializer);
@@ -732,11 +1898,5 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_unit(void self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-  }
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
   }
 }

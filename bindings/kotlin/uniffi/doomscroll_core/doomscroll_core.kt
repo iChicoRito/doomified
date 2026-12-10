@@ -727,6 +727,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -746,6 +748,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_doomscroll_core_fn_func_ingest_normalized_event(`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_doomscroll_core_fn_func_init_database(`dbPath`: RustBuffer.ByValue,`tzOffsetMinutes`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     fun uniffi_doomscroll_core_fn_func_kotlin_bridge_ready(uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     fun uniffi_doomscroll_core_fn_func_notify_foreground_app(`foregroundPackage`: RustBuffer.ByValue,`elapsedRealtimeMs`: Long,`wallClockEpochMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -874,6 +878,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_doomscroll_core_checksum_func_ingest_normalized_event(
     ): Short
+    fun uniffi_doomscroll_core_checksum_func_init_database(
+    ): Short
     fun uniffi_doomscroll_core_checksum_func_kotlin_bridge_ready(
     ): Short
     fun uniffi_doomscroll_core_checksum_func_notify_foreground_app(
@@ -907,6 +913,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_doomscroll_core_checksum_func_ingest_normalized_event() != 9881.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_doomscroll_core_checksum_func_init_database() != 42216.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_doomscroll_core_checksum_func_kotlin_bridge_ready() != 58658.toShort()) {
@@ -1646,6 +1655,15 @@ public object FfiConverterSequenceTypeKotlinSessionSummary: FfiConverterRustBuff
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_doomscroll_core_fn_func_ingest_normalized_event(
         FfiConverterTypeKotlinNormalizedEvent.lower(`event`),_status)
+}
+    )
+    }
+    
+ fun `initDatabase`(`dbPath`: kotlin.String, `tzOffsetMinutes`: kotlin.Int): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_doomscroll_core_fn_func_init_database(
+        FfiConverterString.lower(`dbPath`),FfiConverterInt.lower(`tzOffsetMinutes`),_status)
 }
     )
     }
