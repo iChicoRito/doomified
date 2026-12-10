@@ -226,8 +226,11 @@ class DuoMetricTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   label.toUpperCase(),
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  softWrap: true,
                   style: DuoTypography.caption.copyWith(
+                    fontSize: 11,
+                    letterSpacing: 0.5,
                     color: colors.textSecondary,
                   ),
                 ),

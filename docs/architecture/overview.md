@@ -1,15 +1,15 @@
 # Architecture overview
 
-Doomscroll Tracker is a local-only Android application that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels and lets users open those installed apps from one dashboard. It measures activity without blocking apps, manipulating feeds, or requiring user accounts or network access. The codebase is currently pre-implementation (Phase 1–6 in `docs/implementation-plan/doomscroll-tracker/` are not started yet); this overview describes the planned architecture from `docs/source/doomscroll-documentation.html` and `docs/source/doomscroll-design-system.html`.
+Doomscroll Tracker is a local-only Android application that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels and lets users open those installed apps from one dashboard. It measures activity without blocking apps, manipulating feeds, or requiring user accounts or network access.
 
 ## Parts
 
 | Part | Folder | Job |
 |---|---|---|
-| Mobile UI | `lib/` (planned) | Native Flutter + Dart dashboard, custom light/dark design system (`lib/design_system/`), Riverpod state, `fl_chart`, `flutter_animate`, `lucide_icons`. No WebView. |
-| Native Android | `android/` (planned) | Kotlin `AccessibilityService`, `UsageStatsManager` and screen-state helper, permission checks, and `PackageManager` app launcher. |
-| Core & Storage | `rust/` (planned) | Rust feed detectors, scroll-transition deduplication, session state machine, rule-based classifier, analytics, Reality Check, backup/restore, and single-writer SQLite via Rusqlite. |
-| Interop bindings | `bindings/` (planned) | Generated `flutter_rust_bridge` (Dart ↔ Rust) and UniFFI (Kotlin ↔ Rust) bindings. |
+| Mobile UI | `lib/` | Native Flutter + Dart dashboard, custom light/dark design system (`lib/design_system/`), Riverpod state (`lib/providers/`), `fl_chart`, `flutter_animate`, `lucide_icons`. No WebView. |
+| Native Android | `android/` | Kotlin `DoomscrollAccessibilityService`, `EventSanitizer`, `UsageStatsHelper`, `PermissionChecker`, `AppLauncher`, and off-main-thread `RustEventDispatcher`. |
+| Core & Storage | `rust/` | Rust `doomscroll_core` crate: feed detectors, scroll-transition deduplication, session state machine, rule-based classifier, analytics, Reality Check, backup/restore, confirmed reset, and single-writer SQLite via Rusqlite (WAL). |
+| Interop bindings | `bindings/` | Generated `flutter_rust_bridge` (`bindings/lib/`) and UniFFI (`bindings/kotlin/`) bindings. |
 | Docs & plans | `docs/` | Source design specs (`docs/source/`), 6-phase plan (`docs/implementation-plan/doomscroll-tracker/`), and project docs. |
 
 ## How the parts connect
@@ -23,7 +23,7 @@ Android OS (AccessibilityService, UsageStatsManager, PowerManager)
 Kotlin (android/) ── UniFFI ──► Rust Core (rust/) ── Rusqlite (WAL) ──► Local SQLite
    ▲                                  ▲
    │ MethodChannel                    │ flutter_rust_bridge (bindings/)
-   │ (permissions, app launcher)      │ (queries, settings, backup, reset)
+   │ (permissions, app launcher)      │ (analytics, settings, backup, reset)
    └─────────── Flutter UI (lib/ + Riverpod) ────────────────────────────┘
 ```
 

@@ -43,27 +43,13 @@ class PermissionChecker(private val context: Context) {
     }
 
     fun isAccessibilityServiceEnabled(): Boolean {
+        if (isInActiveAccessibilityServiceList()) {
+            return true
+        }
+
         val expectedComponent = ComponentName(context, DoomscrollAccessibilityService::class.java)
         val expectedFull = expectedComponent.flattenToString()
         val expectedShort = expectedComponent.flattenToShortString()
-
-        val accessibilityManager =
-            context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
-        val enabledList = accessibilityManager
-            ?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            .orEmpty()
-
-        if (enabledList.any { info ->
-                info.id == expectedFull ||
-                    info.id == expectedShort ||
-                    info.resolveInfo?.serviceInfo?.let {
-                        it.packageName == context.packageName &&
-                            it.name == DoomscrollAccessibilityService::class.java.name
-                    } == true
-            }
-        ) {
-            return true
-        }
 
         val secureEnabled = Settings.Secure.getString(
             context.contentResolver,
@@ -77,7 +63,28 @@ class PermissionChecker(private val context: Context) {
     }
 
     fun isAccessibilityServiceConnected(): Boolean =
-        DoomscrollAccessibilityService.isConnected.get()
+        DoomscrollAccessibilityService.isConnected.get() || isInActiveAccessibilityServiceList()
+
+    private fun isInActiveAccessibilityServiceList(): Boolean {
+        val expectedComponent = ComponentName(context, DoomscrollAccessibilityService::class.java)
+        val expectedFull = expectedComponent.flattenToString()
+        val expectedShort = expectedComponent.flattenToShortString()
+
+        val accessibilityManager =
+            context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+        val enabledList = accessibilityManager
+            ?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            .orEmpty()
+
+        return enabledList.any { info ->
+            info.id == expectedFull ||
+                info.id == expectedShort ||
+                info.resolveInfo?.serviceInfo?.let {
+                    it.packageName == context.packageName &&
+                        it.name == DoomscrollAccessibilityService::class.java.name
+                } == true
+        }
+    }
 
     fun needsRestrictedSettingsGuidance(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !isAccessibilityServiceEnabled()

@@ -1,6 +1,6 @@
 # Project
 
-Doomscroll Tracker is a local-only Android app that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels and lets users launch those apps from one dashboard. It uses Flutter + Dart for the UI, Kotlin for Android OS integration, and Rust + SQLite (Rusqlite) for tracking logic and storage. Status: Phase 2 complete (Rust tracking core, UniFFI Kotlin ingestion, `flutter_rust_bridge` v2.13.0 bindings); Phases 3–6 not started yet.
+Doomscroll Tracker is a local-only Android app that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels and lets users launch those apps from one dashboard. It uses Flutter + Dart for the UI, Kotlin for Android OS integration, and Rust + SQLite (Rusqlite) for tracking logic and storage. Status: All 6 phases complete (Rust core, SQLite WAL persistence & analytics, `DuoTheme` design system, dashboard/launcher/settings/setup UI, and release APK + device/privacy verification).
 
 This is the main instruction file for all AI agents. Claude Code loads it automatically. Codex and other agents reach it through `AGENTS.md`.
 
