@@ -9,6 +9,7 @@ import 'tracking_status_provider.dart';
 class SettingsState {
   const SettingsState({
     required this.settings,
+    this.hasLoaded = false,
     this.isLoading = false,
     this.isBusy = false,
     this.feedbackMessage,
@@ -20,6 +21,8 @@ class SettingsState {
       settings: AppSettingsDto(
         trackingEnabled: true,
         themePreference: 'system',
+        userName: 'Scroller',
+        onboardingCompleted: false,
         thresholds: ClassifierThresholdsDto(
           doomscrollMinDurationMs: BigInt.from(15 * 60 * 1000),
           doomscrollMinTransitions: 20,
@@ -47,6 +50,7 @@ class SettingsState {
   }
 
   final AppSettingsDto settings;
+  final bool hasLoaded;
   final bool isLoading;
   final bool isBusy;
   final String? feedbackMessage;
@@ -54,6 +58,7 @@ class SettingsState {
 
   SettingsState copyWith({
     AppSettingsDto? settings,
+    bool? hasLoaded,
     bool? isLoading,
     bool? isBusy,
     String? feedbackMessage,
@@ -62,6 +67,7 @@ class SettingsState {
   }) {
     return SettingsState(
       settings: settings ?? this.settings,
+      hasLoaded: hasLoaded ?? this.hasLoaded,
       isLoading: isLoading ?? this.isLoading,
       isBusy: isBusy ?? this.isBusy,
       feedbackMessage:
@@ -89,12 +95,17 @@ class SettingsNotifier extends Notifier<SettingsState> {
     try {
       if (await rust.ensureInitialized(native)) {
         final loaded = await rust.getAppSettings();
-        state = state.copyWith(settings: loaded, isLoading: false);
+        state = state.copyWith(
+          settings: loaded,
+          hasLoaded: true,
+          isLoading: false,
+        );
       } else {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(hasLoaded: true, isLoading: false);
       }
     } catch (e) {
       state = state.copyWith(
+        hasLoaded: true,
         isLoading: false,
         feedbackMessage: e.toString(),
         feedbackIsError: true,
@@ -102,15 +113,29 @@ class SettingsNotifier extends Notifier<SettingsState> {
     }
   }
 
+  AppSettingsDto _copySettings(
+    AppSettingsDto base, {
+    bool? trackingEnabled,
+    String? themePreference,
+    String? userName,
+    bool? onboardingCompleted,
+    ClassifierThresholdsDto? thresholds,
+    List<AppPreferenceDto>? apps,
+  }) {
+    return AppSettingsDto(
+      trackingEnabled: trackingEnabled ?? base.trackingEnabled,
+      themePreference: themePreference ?? base.themePreference,
+      userName: userName ?? base.userName,
+      onboardingCompleted: onboardingCompleted ?? base.onboardingCompleted,
+      thresholds: thresholds ?? base.thresholds,
+      apps: apps ?? base.apps,
+    );
+  }
+
   Future<void> setTrackingEnabled(bool enabled) async {
     final prev = state.settings;
     state = state.copyWith(
-      settings: AppSettingsDto(
-        trackingEnabled: enabled,
-        themePreference: prev.themePreference,
-        thresholds: prev.thresholds,
-        apps: prev.apps,
-      ),
+      settings: _copySettings(prev, trackingEnabled: enabled),
       clearFeedback: true,
     );
     try {
@@ -137,12 +162,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
             : a)
         .toList();
     state = state.copyWith(
-      settings: AppSettingsDto(
-        trackingEnabled: prev.trackingEnabled,
-        themePreference: prev.themePreference,
-        thresholds: prev.thresholds,
-        apps: nextApps,
-      ),
+      settings: _copySettings(prev, apps: nextApps),
       clearFeedback: true,
     );
     try {
@@ -161,12 +181,7 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> setThresholds(ClassifierThresholdsDto thresholds) async {
     final prev = state.settings;
     state = state.copyWith(
-      settings: AppSettingsDto(
-        trackingEnabled: prev.trackingEnabled,
-        themePreference: prev.themePreference,
-        thresholds: thresholds,
-        apps: prev.apps,
-      ),
+      settings: _copySettings(prev, thresholds: thresholds),
       clearFeedback: true,
     );
     try {
@@ -185,16 +200,52 @@ class SettingsNotifier extends Notifier<SettingsState> {
   Future<void> setThemePreference(String theme) async {
     final prev = state.settings;
     state = state.copyWith(
-      settings: AppSettingsDto(
-        trackingEnabled: prev.trackingEnabled,
-        themePreference: theme,
-        thresholds: prev.thresholds,
-        apps: prev.apps,
-      ),
+      settings: _copySettings(prev, themePreference: theme),
       clearFeedback: true,
     );
     try {
       await ref.read(rustCoreServiceProvider).setThemePreference(theme);
+    } catch (e) {
+      state = state.copyWith(
+        settings: prev,
+        feedbackMessage: e.toString(),
+        feedbackIsError: true,
+      );
+    }
+  }
+
+  Future<void> setUserName(String name) async {
+    final prev = state.settings;
+    final trimmed = name.trim();
+    final optimistic = trimmed.isEmpty ? 'Scroller' : trimmed;
+    state = state.copyWith(
+      settings: _copySettings(prev, userName: optimistic),
+      clearFeedback: true,
+    );
+    try {
+      final saved = await ref.read(rustCoreServiceProvider).setUserName(name);
+      state = state.copyWith(
+        settings: _copySettings(state.settings, userName: saved),
+      );
+    } catch (e) {
+      state = state.copyWith(
+        settings: prev,
+        feedbackMessage: e.toString(),
+        feedbackIsError: true,
+      );
+    }
+  }
+
+  Future<void> setOnboardingCompleted(bool completed) async {
+    final prev = state.settings;
+    state = state.copyWith(
+      settings: _copySettings(prev, onboardingCompleted: completed),
+      clearFeedback: true,
+    );
+    try {
+      await ref
+          .read(rustCoreServiceProvider)
+          .setOnboardingCompleted(completed);
     } catch (e) {
       state = state.copyWith(
         settings: prev,

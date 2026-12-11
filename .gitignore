@@ -17,6 +17,7 @@ build/
 
 # Android / Gradle
 android/.gradle/
+android/.kotlin/
 android/local.properties
 android/.cxx/
 android/captures/

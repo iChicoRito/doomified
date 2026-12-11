@@ -19,6 +19,8 @@ dependencies:
   flutter_animate: ^4.5.2
   lucide_icons: ^0.257.0
   flutter_rust_bridge: 2.13.0
+  flutter_svg: ^2.3.4
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
@@ -27,6 +29,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/mascots/animated-doomified-mascot.svg
   fonts:
     - family: Nunito
       fonts:

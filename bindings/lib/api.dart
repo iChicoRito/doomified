@@ -86,6 +86,14 @@ Future<void> setAppTrackingEnabled({
 Future<void> setThemePreference({required String theme}) =>
     RustLib.instance.api.crateApiSetThemePreference(theme: theme);
 
+/// Persists the user's display name (trims whitespace; defaults to "Scroller" if empty).
+Future<String> setUserName({required String name}) =>
+    RustLib.instance.api.crateApiSetUserName(name: name);
+
+/// Persists whether the first-launch onboarding flow has been completed.
+Future<void> setOnboardingCompleted({required bool completed}) =>
+    RustLib.instance.api.crateApiSetOnboardingCompleted(completed: completed);
+
 /// Exports the local SQLite database as a versioned JSON backup string.
 Future<String> exportBackupJson() =>
     RustLib.instance.api.crateApiExportBackupJson();
@@ -267,12 +275,16 @@ class AppPreferenceDto {
 class AppSettingsDto {
   final bool trackingEnabled;
   final String themePreference;
+  final String userName;
+  final bool onboardingCompleted;
   final ClassifierThresholdsDto thresholds;
   final List<AppPreferenceDto> apps;
 
   const AppSettingsDto({
     required this.trackingEnabled,
     required this.themePreference,
+    required this.userName,
+    required this.onboardingCompleted,
     required this.thresholds,
     required this.apps,
   });
@@ -281,6 +293,8 @@ class AppSettingsDto {
   int get hashCode =>
       trackingEnabled.hashCode ^
       themePreference.hashCode ^
+      userName.hashCode ^
+      onboardingCompleted.hashCode ^
       thresholds.hashCode ^
       apps.hashCode;
 
@@ -291,6 +305,8 @@ class AppSettingsDto {
           runtimeType == other.runtimeType &&
           trackingEnabled == other.trackingEnabled &&
           themePreference == other.themePreference &&
+          userName == other.userName &&
+          onboardingCompleted == other.onboardingCompleted &&
           thresholds == other.thresholds &&
           apps == other.apps;
 }

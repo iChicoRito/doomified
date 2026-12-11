@@ -30,7 +30,7 @@ tasks.named("preBuild").configure {
 }
 
 android {
-    namespace = "com.doomscroll.tracker"
+    namespace = "com.doomified.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -50,7 +50,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.doomscroll.tracker"
+        applicationId = "com.doomified.app"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

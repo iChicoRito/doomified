@@ -7,75 +7,66 @@ import '../providers/tracking_status_provider.dart';
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
+    required this.userName,
+    required this.streakDays,
     required this.trackingState,
     required this.trackingEnabled,
-    required this.onRefresh,
-    required this.onOpenSettings,
-    required this.onOpenSetup,
   });
 
+  final String userName;
+  final int streakDays;
   final TrackingOverviewState trackingState;
   final bool trackingEnabled;
-  final VoidCallback onRefresh;
-  final VoidCallback onOpenSettings;
-  final VoidCallback onOpenSetup;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.duoColors;
     final permsReady = trackingState.permissions.isReady;
+    final displayName = userName.trim().isEmpty ? 'Scroller' : userName.trim();
+    final initial = displayName[0];
 
-    final (statusLabel, statusVariant, statusIcon) = !permsReady
-        ? ('Setup needed', DuoChipVariant.warning, LucideIcons.alertTriangle)
-        : (trackingEnabled
-            ? ('Tracking active', DuoChipVariant.success, LucideIcons.activity)
-            : ('Tracking paused', DuoChipVariant.neutral, LucideIcons.pause));
+    final showPaused = permsReady && !trackingEnabled;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final streakState = streakDays >= 7
+        ? DuoStreakState.blazing
+        : (streakDays > 0 ? DuoStreakState.active : DuoStreakState.inactive);
+
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Doomscroll Tracker',
-                style: DuoTypography.h1.copyWith(color: colors.textPrimary),
-              ),
-            ),
-            DuoIconButton(
-              icon: LucideIcons.refreshCw,
-              semanticLabel: 'Refresh dashboard',
-              size: DuoButtonSize.sm,
-              onPressed: onRefresh,
-            ),
-            const SizedBox(width: DuoSpacing.s2),
-            DuoIconButton(
-              icon: LucideIcons.settings,
-              semanticLabel: 'Open settings',
-              size: DuoButtonSize.sm,
-              onPressed: onOpenSettings,
-            ),
-          ],
+        DuoAvatar(
+          initials: initial,
+          size: DuoAvatarSize.md,
+          variant: DuoAvatarVariant.primary,
         ),
-        const SizedBox(height: DuoSpacing.s2),
-        Wrap(
-          spacing: DuoSpacing.s2,
-          runSpacing: DuoSpacing.s2,
-          children: [
-            GestureDetector(
-              onTap: permsReady ? null : onOpenSetup,
-              child: DuoChip(
-                label: statusLabel,
-                variant: statusVariant,
-                icon: statusIcon,
+        const SizedBox(width: DuoSpacing.s3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Hey, $displayName',
+                overflow: TextOverflow.ellipsis,
+                style: DuoTypography.h1.copyWith(
+                  fontSize: 22,
+                  color: colors.textPrimary,
+                ),
               ),
-            ),
-            const DuoChip(
-              label: 'Local-only',
-              variant: DuoChipVariant.info,
-              icon: LucideIcons.shieldCheck,
-            ),
-          ],
+              if (showPaused) ...[
+                const SizedBox(height: 3),
+                const DuoChip(
+                  label: 'Tracking paused',
+                  variant: DuoChipVariant.neutral,
+                  size: DuoChipSize.sm,
+                  icon: LucideIcons.pause,
+                ),
+              ],
+            ],
+          ),
+        ),
+        DuoStreakPill(
+          count: streakDays,
+          state: streakState,
+          size: DuoStreakSize.sm,
         ),
       ],
     );

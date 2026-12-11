@@ -6,7 +6,8 @@ import 'providers/dashboard_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/tracking_status_provider.dart';
-import 'screens/dashboard_screen.dart';
+import 'screens/main_shell_screen.dart';
+import 'screens/onboarding_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,13 +54,31 @@ class _DoomscrollAppState extends ConsumerState<DoomscrollApp>
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
+    final settingsState = ref.watch(settingsProvider);
+
+    Widget home;
+    if (!settingsState.hasLoaded) {
+      home = const Scaffold(
+        body: Center(child: DuoSpinner(size: 44, strokeWidth: 5)),
+      );
+    } else if (!settingsState.settings.onboardingCompleted) {
+      home = const OnboardingScreen();
+    } else {
+      home = const MainShellScreen();
+    }
+
     return MaterialApp(
-      title: 'Doomscroll Tracker',
+      title: 'Doomified',
       debugShowCheckedModeBanner: false,
       theme: DuoTheme.light(),
       darkTheme: DuoTheme.dark(),
       themeMode: themeMode,
-      home: const DashboardScreen(),
+      builder: (context, child) {
+        return DuoParticleOverlay(
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: home,
     );
   }
 }

@@ -1,6 +1,6 @@
 # Not used in this project: local-only Android app with no HTTP API or backend.
 openapi: 3.1.0
 info:
-  title: "Doomscroll Tracker API"
+  title: "Doomified API"
   version: 0.1.0
 paths: {}

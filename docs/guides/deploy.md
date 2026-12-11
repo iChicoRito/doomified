@@ -1,6 +1,6 @@
 # Deploy
 
-Release steps. Doomscroll Tracker is a personal-use Android APK installed by local sideloading (no Play Store release and no server deployment). Build steps below apply once Phases 1–6 are implemented.
+Release steps. Doomified is a personal-use Android APK installed by local sideloading (no Play Store release and no server deployment). Build steps below apply once Phases 1–6 are implemented.
 
 1. Run all automated checks: `cargo test --manifest-path rust/Cargo.toml`, `flutter test`, and `flutter analyze`.
 2. Build the release APK: `flutter build apk --release`.

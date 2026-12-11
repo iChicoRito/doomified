@@ -5,6 +5,7 @@ import '../tokens/duo_colors.dart';
 import '../tokens/duo_motion.dart';
 import '../tokens/duo_spacing.dart';
 import '../tokens/duo_typography.dart';
+import 'duo_particles.dart';
 
 enum DuoButtonVariant {
   primary,
@@ -20,7 +21,8 @@ enum DuoButtonVariant {
 enum DuoButtonSize { sm, md, lg }
 
 /// Tactile 3D Duolingo-inspired button with a 4px solid bottom lip that translates
-/// down on press, micro motion on utility actions, and optional celebration motion.
+/// down on press, ripple feedback, optional celebration glow + particle burst,
+/// loading spinner, and success morph.
 class DuoButton extends StatefulWidget {
   const DuoButton({
     super.key,
@@ -33,6 +35,7 @@ class DuoButton extends StatefulWidget {
     this.isLoading = false,
     this.isSuccess = false,
     this.isCelebration = false,
+    this.particleVariant = DuoParticleVariant.burst,
     this.expand = false,
     this.semanticLabel,
   });
@@ -46,6 +49,7 @@ class DuoButton extends StatefulWidget {
   final bool isLoading;
   final bool isSuccess;
   final bool isCelebration;
+  final DuoParticleVariant particleVariant;
   final bool expand;
   final String? semanticLabel;
 
@@ -53,9 +57,13 @@ class DuoButton extends StatefulWidget {
   State<DuoButton> createState() => _DuoButtonState();
 }
 
-class _DuoButtonState extends State<DuoButton> {
+class _DuoButtonState extends State<DuoButton> with TickerProviderStateMixin {
   static const double _lipHeight = 4;
   bool _pressed = false;
+  Offset? _rippleOrigin;
+
+  late final AnimationController _rippleController;
+  late final AnimationController _pulseController;
 
   bool get _isDisabled =>
       widget.variant == DuoButtonVariant.disabled ||
@@ -63,17 +71,86 @@ class _DuoButtonState extends State<DuoButton> {
       widget.isLoading;
 
   @override
+  void initState() {
+    super.initState();
+    _rippleController = AnimationController(
+      vsync: this,
+      duration: DuoMotion.expressive,
+    );
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
+  }
+
+  @override
+  void didUpdateWidget(covariant DuoButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPulse();
+  }
+
+  void _syncPulse() {
+    final shouldPulse =
+        widget.isCelebration && !_isDisabled && !DuoMotion.isDisabled(context);
+    if (shouldPulse && !_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    } else if (!shouldPulse && _pulseController.isAnimating) {
+      _pulseController.stop();
+      _pulseController.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _rippleController.dispose();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  void _handleTapDown(TapDownDetails details) {
+    if (_isDisabled) return;
+    setState(() {
+      _pressed = true;
+      _rippleOrigin = details.localPosition;
+    });
+    if (!DuoMotion.isDisabled(context)) {
+      _rippleController.forward(from: 0);
+    }
+  }
+
+  void _handleTap() {
+    if (_isDisabled) return;
+    if (widget.isCelebration) {
+      DuoParticles.spawnFromContext(
+        context,
+        variant: widget.particleVariant,
+        palette: _resolveParticlePalette(widget.variant),
+      );
+    }
+    widget.onPressed?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.duoColors;
-    final effectiveVariant =
-        _isDisabled ? DuoButtonVariant.disabled : widget.variant;
+    final effectiveVariant = widget.isSuccess
+        ? DuoButtonVariant.success
+        : (_isDisabled ? DuoButtonVariant.disabled : widget.variant);
     final palette = _resolveButtonColors(colors, effectiveVariant);
     final duration = DuoMotion.resolve(
       context,
-      widget.isCelebration ? DuoMotion.celebration : DuoMotion.micro,
+      widget.isSuccess
+          ? DuoMotion.expressive
+          : (widget.isCelebration ? DuoMotion.celebration : DuoMotion.micro),
     );
-    final curve = widget.isCelebration
-        ? DuoMotion.easeCelebration
+    final curve = widget.isSuccess || widget.isCelebration
+        ? DuoMotion.easeExpressive
         : DuoMotion.easeStandard;
 
     final (visualHeight, horizontalPadding, textStyle, iconSize) =
@@ -98,67 +175,32 @@ class _DuoButtonState extends State<DuoButton> {
         ),
     };
 
-    final showLip = !_isDisabled && widget.variant != DuoButtonVariant.ghost;
-    final pressOffset = (_pressed && showLip) ? _lipHeight : 0.0;
+    final canPressDown = !_isDisabled;
+    final pressOffset = (_pressed && canPressDown) ? _lipHeight : 0.0;
 
-    final content = AnimatedContainer(
-      duration: duration,
-      curve: curve,
-      height: visualHeight,
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      transform: Matrix4.translationValues(0, pressOffset, 0),
-      decoration: BoxDecoration(
-        color: palette.background,
-        borderRadius: DuoRadius.borderSm,
-        border: palette.border != null
-            ? Border.all(color: palette.border!, width: 2)
-            : null,
-        boxShadow: showLip && !_pressed
-            ? [
-                BoxShadow(
-                  color: palette.lip,
-                  offset: const Offset(0, _lipHeight),
-                  blurRadius: 0,
-                ),
-              ]
-            : null,
-      ),
-      child: Row(
-        mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (widget.isLoading) ...[
-            SizedBox(
-              width: iconSize,
-              height: iconSize,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                valueColor: AlwaysStoppedAnimation<Color>(palette.foreground),
-              ),
-            ),
-            const SizedBox(width: DuoSpacing.s2),
-          ] else if (widget.isSuccess) ...[
-            Icon(LucideIcons.check, size: iconSize, color: palette.foreground),
-            const SizedBox(width: DuoSpacing.s2),
-          ] else if (widget.icon != null) ...[
-            Icon(widget.icon, size: iconSize, color: palette.foreground),
-            const SizedBox(width: DuoSpacing.s2),
-          ],
-          Flexible(
-            child: Text(
-              widget.label.toUpperCase(),
-              overflow: TextOverflow.ellipsis,
-              style: textStyle.copyWith(color: palette.foreground),
-            ),
-          ),
-          if (widget.trailingIcon != null &&
-              !widget.isLoading &&
-              !widget.isSuccess) ...[
-            const SizedBox(width: DuoSpacing.s2),
-            Icon(widget.trailingIcon, size: iconSize, color: palette.foreground),
-          ],
+    final rowContent = Row(
+      mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (widget.isSuccess) ...[
+          Icon(LucideIcons.check, size: iconSize, color: palette.foreground),
+          const SizedBox(width: DuoSpacing.s2),
+        ] else if (widget.icon != null) ...[
+          Icon(widget.icon, size: iconSize, color: palette.foreground),
+          const SizedBox(width: DuoSpacing.s2),
         ],
-      ),
+        Flexible(
+          child: Text(
+            widget.label.toUpperCase(),
+            overflow: TextOverflow.ellipsis,
+            style: textStyle.copyWith(color: palette.foreground),
+          ),
+        ),
+        if (widget.trailingIcon != null && !widget.isSuccess) ...[
+          const SizedBox(width: DuoSpacing.s2),
+          Icon(widget.trailingIcon, size: iconSize, color: palette.foreground),
+        ],
+      ],
     );
 
     return Semantics(
@@ -172,21 +214,134 @@ class _DuoButtonState extends State<DuoButton> {
         ),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: _isDisabled ? null : (_) => setState(() => _pressed = true),
+          onTapDown: _isDisabled ? null : _handleTapDown,
           onTapUp: _isDisabled ? null : (_) => setState(() => _pressed = false),
-          onTapCancel: _isDisabled ? null : () => setState(() => _pressed = false),
-          onTap: _isDisabled ? null : widget.onPressed,
+          onTapCancel:
+              _isDisabled ? null : () => setState(() => _pressed = false),
+          onTap: _isDisabled ? null : _handleTap,
           child: Center(
             widthFactor: widget.expand ? null : 1.0,
             child: Padding(
-              padding: EdgeInsets.only(bottom: showLip ? _lipHeight : 0),
-              child: content,
+              padding: const EdgeInsets.only(bottom: _lipHeight),
+              child: AnimatedBuilder(
+                animation: _pulseController,
+                builder: (context, child) {
+                  final glowAlpha =
+                      widget.isCelebration && !_isDisabled && !_pressed
+                          ? 0.4 * _pulseController.value
+                          : 0.0;
+                  return AnimatedContainer(
+                    duration: duration,
+                    curve: curve,
+                    height: visualHeight,
+                    transform: Matrix4.translationValues(0, pressOffset, 0),
+                    decoration: BoxDecoration(
+                      color: palette.background,
+                      borderRadius: DuoRadius.borderSm,
+                      border: palette.border != null
+                          ? Border.all(color: palette.border!, width: 2)
+                          : null,
+                      boxShadow: (!_pressed || !canPressDown)
+                          ? [
+                              BoxShadow(
+                                color: palette.lip,
+                                offset: const Offset(0, _lipHeight),
+                                blurRadius: 0,
+                              ),
+                              if (glowAlpha > 0)
+                                BoxShadow(
+                                  color: palette.background
+                                      .withValues(alpha: glowAlpha),
+                                  blurRadius: 20,
+                                  spreadRadius: 1,
+                                ),
+                            ]
+                          : null,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: DuoRadius.borderSm,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (_rippleOrigin != null)
+                            Positioned.fill(
+                              child: AnimatedBuilder(
+                                animation: _rippleController,
+                                builder: (context, _) {
+                                  if (!_rippleController.isAnimating) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return CustomPaint(
+                                    painter: _RipplePainter(
+                                      origin: _rippleOrigin!,
+                                      progress: _rippleController.value,
+                                      color: palette.foreground
+                                          .withValues(alpha: 0.35),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: horizontalPadding,
+                            ),
+                            child: Opacity(
+                              opacity: widget.isLoading ? 0.0 : 1.0,
+                              child: rowContent,
+                            ),
+                          ),
+                          if (widget.isLoading)
+                            SizedBox(
+                              width: iconSize,
+                              height: iconSize,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.8,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  palette.foreground,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _RipplePainter extends CustomPainter {
+  const _RipplePainter({
+    required this.origin,
+    required this.progress,
+    required this.color,
+  });
+
+  final Offset origin;
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final maxR = size.longestSide * 1.4;
+    final radius = maxR * progress;
+    final alpha = (1.0 - progress).clamp(0.0, 1.0);
+    canvas.drawCircle(
+      origin,
+      radius,
+      Paint()..color = color.withValues(alpha: color.a * alpha),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RipplePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.origin != origin;
 }
 
 /// Square tactile 3D icon button enforcing >= 48dp touch target.
@@ -240,8 +395,8 @@ class _DuoIconButtonState extends State<DuoIconButton> {
       DuoButtonSize.lg => DuoIconSize.lg,
     };
 
-    final showLip = !_isDisabled && widget.variant != DuoButtonVariant.ghost;
-    final pressOffset = (_pressed && showLip) ? _lipHeight : 0.0;
+    final canPressDown = !_isDisabled;
+    final pressOffset = (_pressed && canPressDown) ? _lipHeight : 0.0;
 
     return Semantics(
       button: true,
@@ -267,7 +422,7 @@ class _DuoIconButtonState extends State<DuoIconButton> {
               widthFactor: 1.0,
               heightFactor: 1.0,
               child: Padding(
-                padding: EdgeInsets.only(bottom: showLip ? _lipHeight : 0),
+                padding: const EdgeInsets.only(bottom: _lipHeight),
                 child: AnimatedContainer(
                   duration: duration,
                   curve: DuoMotion.easeStandard,
@@ -280,7 +435,7 @@ class _DuoIconButtonState extends State<DuoIconButton> {
                     border: palette.border != null
                         ? Border.all(color: palette.border!, width: 2)
                         : null,
-                    boxShadow: showLip && !_pressed
+                    boxShadow: (!_pressed || !canPressDown)
                         ? [
                             BoxShadow(
                               color: palette.lip,
@@ -330,6 +485,16 @@ class _ButtonColors {
   final Color foreground;
   final Color lip;
   final Color? border;
+}
+
+DuoParticlePalette _resolveParticlePalette(DuoButtonVariant variant) {
+  return switch (variant) {
+    DuoButtonVariant.info => DuoParticlePalette.blue,
+    DuoButtonVariant.warning => DuoParticlePalette.orange,
+    DuoButtonVariant.danger => DuoParticlePalette.red,
+    DuoButtonVariant.premium => DuoParticlePalette.purple,
+    _ => DuoParticlePalette.green,
+  };
 }
 
 _ButtonColors _resolveButtonColors(DuoColors colors, DuoButtonVariant variant) {

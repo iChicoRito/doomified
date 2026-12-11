@@ -12,6 +12,10 @@ pub const KEY_DOOMSCROLL_MIN_TRANSITIONS: &str = "doomscroll_min_transitions";
 pub const KEY_EXTREME_MIN_MS: &str = "extreme_min_duration_ms";
 pub const KEY_TRACKING_ENABLED: &str = "tracking_enabled";
 pub const KEY_THEME_PREFERENCE: &str = "theme_preference";
+pub const KEY_USER_NAME: &str = "user_name";
+pub const KEY_ONBOARDING_COMPLETED: &str = "onboarding_completed";
+pub const DEFAULT_USER_NAME: &str = "Scroller";
+pub const MAX_USER_NAME_LEN: usize = 64;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AppPreference {
@@ -26,6 +30,8 @@ pub struct AppPreference {
 pub struct AppSettings {
     pub tracking_enabled: bool,
     pub theme_preference: String,
+    pub user_name: String,
+    pub onboarding_completed: bool,
     pub thresholds: ClassifierThresholds,
     pub apps: Vec<AppPreference>,
 }
@@ -69,6 +75,8 @@ pub fn seed_defaults(conn: &mut Connection) -> Result<(), DbError> {
         (KEY_EXTREME_MIN_MS, defaults.extreme_min_ms.to_string()),
         (KEY_TRACKING_ENABLED, "true".to_string()),
         (KEY_THEME_PREFERENCE, "system".to_string()),
+        (KEY_USER_NAME, DEFAULT_USER_NAME.to_string()),
+        (KEY_ONBOARDING_COMPLETED, "false".to_string()),
     ];
 
     for (key, value) in default_settings {
@@ -93,6 +101,11 @@ pub fn load_settings(conn: &Connection) -> Result<AppSettings, DbError> {
     let tracking_enabled = get_setting_bool(conn, KEY_TRACKING_ENABLED)?.unwrap_or(true);
     let theme_preference =
         get_setting_string(conn, KEY_THEME_PREFERENCE)?.unwrap_or_else(|| "system".to_string());
+    let user_name = get_setting_string(conn, KEY_USER_NAME)?
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| DEFAULT_USER_NAME.to_string());
+    let onboarding_completed = get_setting_bool(conn, KEY_ONBOARDING_COMPLETED)?.unwrap_or(false);
 
     let mut stmt = conn.prepare(
         "SELECT id, package_name, display_name, tracking_enabled
@@ -125,6 +138,8 @@ pub fn load_settings(conn: &Connection) -> Result<AppSettings, DbError> {
     Ok(AppSettings {
         tracking_enabled,
         theme_preference,
+        user_name,
+        onboarding_completed,
         thresholds: ClassifierThresholds {
             doomscroll_min_ms,
             doomscroll_min_transitions,
@@ -202,6 +217,30 @@ pub fn save_theme_preference(conn: &Connection, theme: &str) -> Result<(), DbErr
     Ok(())
 }
 
+pub fn save_user_name(conn: &Connection, name: &str) -> Result<String, DbError> {
+    let trimmed = name.trim();
+    let normalized: String = if trimmed.is_empty() {
+        DEFAULT_USER_NAME.to_string()
+    } else {
+        trimmed.chars().take(MAX_USER_NAME_LEN).collect()
+    };
+    conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?1, ?2)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![KEY_USER_NAME, normalized],
+    )?;
+    Ok(normalized)
+}
+
+pub fn save_onboarding_completed(conn: &Connection, completed: bool) -> Result<(), DbError> {
+    conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?1, ?2)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![KEY_ONBOARDING_COMPLETED, if completed { "true" } else { "false" }],
+    )?;
+    Ok(())
+}
+
 pub fn set_app_tracking_enabled(
     conn: &Connection,
     package_name: &str,
@@ -267,5 +306,43 @@ fn get_setting_bool(conn: &Connection, key: &str) -> Result<Option<bool>, DbErro
         _ => Err(DbError::Validation(format!(
             "Invalid boolean setting for {key}: {raw}"
         ))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::database::Database;
+
+    #[test]
+    fn seeds_user_name_and_onboarding_defaults() {
+        let db = Database::open_in_memory().unwrap();
+        let settings = db.with_conn(|conn| load_settings(conn)).unwrap();
+        assert_eq!(settings.user_name, "Scroller");
+        assert!(!settings.onboarding_completed);
+    }
+
+    #[test]
+    fn saves_and_normalizes_user_name_and_onboarding() {
+        let db = Database::open_in_memory().unwrap();
+        let saved = db
+            .with_conn(|conn| save_user_name(conn, "  Alex  "))
+            .unwrap();
+        assert_eq!(saved, "Alex");
+
+        let fallback = db.with_conn(|conn| save_user_name(conn, "   ")).unwrap();
+        assert_eq!(fallback, "Scroller");
+
+        let long_name = "A".repeat(80);
+        let clamped = db
+            .with_conn(|conn| save_user_name(conn, &long_name))
+            .unwrap();
+        assert_eq!(clamped.chars().count(), MAX_USER_NAME_LEN);
+
+        db.with_conn(|conn| save_onboarding_completed(conn, true))
+            .unwrap();
+        let settings = db.with_conn(|conn| load_settings(conn)).unwrap();
+        assert_eq!(settings.user_name, clamped);
+        assert!(settings.onboarding_completed);
     }
 }

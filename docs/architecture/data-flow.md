@@ -13,4 +13,4 @@ How typical tracking and dashboard requests move through the implemented system.
 ### Dashboard read & app launch flow
 
 6. On startup and app resume, Riverpod providers in Flutter (`lib/providers/`) initialize SQLite via `flutter_rust_bridge` (`initDatabase`) and query `getAnalyticsSummary`, `getRecentSessions`, `getRealityCheck`, and `getAppSettings`.
-7. Tapping **Open** on an app card calls Kotlin `AppLauncher` over `MethodChannel('com.doomscroll.tracker/native')`, which checks installation, records a `DashboardLauncher` origin marker in Rust via UniFFI (`recordLaunchOrigin`), and launches the target app via `PackageManager.getLaunchIntentForPackage()`.
+7. Tapping **Open** on an app card calls Kotlin `AppLauncher` over `MethodChannel('com.doomified.app/native')`, which checks installation, records a `DashboardLauncher` origin marker in Rust via UniFFI (`recordLaunchOrigin`), and launches the target app via `PackageManager.getLaunchIntentForPackage()`.

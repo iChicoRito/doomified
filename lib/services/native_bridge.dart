@@ -59,7 +59,7 @@ abstract class NativeBridge {
 
 class MethodChannelNativeBridge implements NativeBridge {
   static const MethodChannel _channel =
-      MethodChannel('com.doomscroll.tracker/native');
+      MethodChannel('com.doomified.app/native');
 
   static const List<InstalledAppInfo> _defaultApps = [
     InstalledAppInfo(

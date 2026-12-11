@@ -77,6 +77,7 @@ class FakeRustCoreService implements RustCoreService {
   bool ready = true;
   bool hasUncertain = false;
   bool populated = false;
+  bool instagramLeads = false;
   String? importError;
   int resetCallCount = 0;
   final List<String> queriedRanges = [];
@@ -84,6 +85,8 @@ class FakeRustCoreService implements RustCoreService {
   AppSettingsDto settings = AppSettingsDto(
     trackingEnabled: true,
     themePreference: 'system',
+    userName: 'Scroller',
+    onboardingCompleted: true,
     thresholds: ClassifierThresholdsDto(
       doomscrollMinDurationMs: BigInt.from(15 * 60 * 1000),
       doomscrollMinTransitions: 20,
@@ -178,24 +181,43 @@ class FakeRustCoreService implements RustCoreService {
       totalEstimatedTransitions: 36 * multiplier,
       transitionsPerMinute: 1.44,
       hasUncertainSessions: hasUncertain,
-      perApp: [
-        AppBreakdownDto(
-          packageName: 'com.zhiliaoapp.musically',
-          displayName: 'TikTok',
-          feedMs: BigInt.from(18 * 60 * 1000 * multiplier),
-          doomscrollMs: doomMs,
-          sessionCount: multiplier,
-          estimatedTransitions: 26 * multiplier,
-        ),
-        AppBreakdownDto(
-          packageName: 'com.instagram.android',
-          displayName: 'Instagram',
-          feedMs: BigInt.from(7 * 60 * 1000 * multiplier),
-          doomscrollMs: BigInt.zero,
-          sessionCount: multiplier,
-          estimatedTransitions: 10 * multiplier,
-        ),
-      ],
+      perApp: instagramLeads
+          ? [
+              AppBreakdownDto(
+                packageName: 'com.instagram.android',
+                displayName: 'Instagram',
+                feedMs: BigInt.from(22 * 60 * 1000 * multiplier),
+                doomscrollMs: doomMs,
+                sessionCount: multiplier,
+                estimatedTransitions: 42 * multiplier,
+              ),
+              AppBreakdownDto(
+                packageName: 'com.zhiliaoapp.musically',
+                displayName: 'TikTok',
+                feedMs: BigInt.from(8 * 60 * 1000 * multiplier),
+                doomscrollMs: BigInt.zero,
+                sessionCount: multiplier,
+                estimatedTransitions: 12 * multiplier,
+              ),
+            ]
+          : [
+              AppBreakdownDto(
+                packageName: 'com.zhiliaoapp.musically',
+                displayName: 'TikTok',
+                feedMs: BigInt.from(18 * 60 * 1000 * multiplier),
+                doomscrollMs: doomMs,
+                sessionCount: multiplier,
+                estimatedTransitions: 26 * multiplier,
+              ),
+              AppBreakdownDto(
+                packageName: 'com.instagram.android',
+                displayName: 'Instagram',
+                feedMs: BigInt.from(7 * 60 * 1000 * multiplier),
+                doomscrollMs: BigInt.zero,
+                sessionCount: multiplier,
+                estimatedTransitions: 10 * multiplier,
+              ),
+            ],
       dailySeries: [
         DailyTrendPointDto(
           localDate: '2026-12-09',
@@ -281,6 +303,8 @@ class FakeRustCoreService implements RustCoreService {
     settings = AppSettingsDto(
       trackingEnabled: enabled,
       themePreference: settings.themePreference,
+      userName: settings.userName,
+      onboardingCompleted: settings.onboardingCompleted,
       thresholds: settings.thresholds,
       apps: settings.apps,
     );
@@ -291,6 +315,8 @@ class FakeRustCoreService implements RustCoreService {
     settings = AppSettingsDto(
       trackingEnabled: settings.trackingEnabled,
       themePreference: settings.themePreference,
+      userName: settings.userName,
+      onboardingCompleted: settings.onboardingCompleted,
       thresholds: settings.thresholds,
       apps: settings.apps
           .map((a) => a.packageName == packageName
@@ -310,6 +336,8 @@ class FakeRustCoreService implements RustCoreService {
     settings = AppSettingsDto(
       trackingEnabled: settings.trackingEnabled,
       themePreference: settings.themePreference,
+      userName: settings.userName,
+      onboardingCompleted: settings.onboardingCompleted,
       thresholds: thresholds,
       apps: settings.apps,
     );
@@ -320,6 +348,35 @@ class FakeRustCoreService implements RustCoreService {
     settings = AppSettingsDto(
       trackingEnabled: settings.trackingEnabled,
       themePreference: theme,
+      userName: settings.userName,
+      onboardingCompleted: settings.onboardingCompleted,
+      thresholds: settings.thresholds,
+      apps: settings.apps,
+    );
+  }
+
+  @override
+  Future<String> setUserName(String name) async {
+    final trimmed = name.trim();
+    final saved = trimmed.isEmpty ? 'Scroller' : trimmed;
+    settings = AppSettingsDto(
+      trackingEnabled: settings.trackingEnabled,
+      themePreference: settings.themePreference,
+      userName: saved,
+      onboardingCompleted: settings.onboardingCompleted,
+      thresholds: settings.thresholds,
+      apps: settings.apps,
+    );
+    return saved;
+  }
+
+  @override
+  Future<void> setOnboardingCompleted(bool completed) async {
+    settings = AppSettingsDto(
+      trackingEnabled: settings.trackingEnabled,
+      themePreference: settings.themePreference,
+      userName: settings.userName,
+      onboardingCompleted: completed,
       thresholds: settings.thresholds,
       apps: settings.apps,
     );

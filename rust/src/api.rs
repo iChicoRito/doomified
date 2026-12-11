@@ -10,8 +10,8 @@ use crate::database::backup::{
     import_backup_from_file as db_import_backup_from_file,
 };
 use crate::database::seed::{
-    load_settings, save_theme_preference, save_thresholds, save_tracking_enabled,
-    set_app_tracking_enabled as db_set_app_tracking_enabled,
+    load_settings, save_onboarding_completed, save_theme_preference, save_thresholds,
+    save_tracking_enabled, save_user_name, set_app_tracking_enabled as db_set_app_tracking_enabled,
 };
 use crate::database::session_store::load_recent_sessions;
 use crate::database::Database;
@@ -75,6 +75,8 @@ pub struct AppPreferenceDto {
 pub struct AppSettingsDto {
     pub tracking_enabled: bool,
     pub theme_preference: String,
+    pub user_name: String,
+    pub onboarding_completed: bool,
     pub thresholds: ClassifierThresholdsDto,
     pub apps: Vec<AppPreferenceDto>,
 }
@@ -400,6 +402,8 @@ pub fn get_app_settings() -> Result<AppSettingsDto, String> {
     Ok(AppSettingsDto {
         tracking_enabled: settings.tracking_enabled,
         theme_preference: settings.theme_preference,
+        user_name: settings.user_name,
+        onboarding_completed: settings.onboarding_completed,
         thresholds: ClassifierThresholdsDto {
             doomscroll_min_duration_ms: settings.thresholds.doomscroll_min_ms,
             doomscroll_min_transitions: settings.thresholds.doomscroll_min_transitions,
@@ -441,6 +445,30 @@ pub fn set_theme_preference(theme: String) -> Result<(), String> {
         guard.database().ok_or_else(|| "Database is not initialized".to_string())?
     };
     db.with_conn(|conn| save_theme_preference(conn, &theme))
+        .map_err(|e| e.to_string())
+}
+
+/// Persists the user's display name (trims whitespace; defaults to "Scroller" if empty).
+pub fn set_user_name(name: String) -> Result<String, String> {
+    let db = {
+        let guard = global_engine()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        guard.database().ok_or_else(|| "Database is not initialized".to_string())?
+    };
+    db.with_conn(|conn| save_user_name(conn, &name))
+        .map_err(|e| e.to_string())
+}
+
+/// Persists whether the first-launch onboarding flow has been completed.
+pub fn set_onboarding_completed(completed: bool) -> Result<(), String> {
+    let db = {
+        let guard = global_engine()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        guard.database().ok_or_else(|| "Database is not initialized".to_string())?
+    };
+    db.with_conn(|conn| save_onboarding_completed(conn, completed))
         .map_err(|e| e.to_string())
 }
 

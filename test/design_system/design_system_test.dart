@@ -229,8 +229,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Invalid value'), findsOneWidget);
 
-    expect(find.text('15 min'), findsOneWidget);
-    final sliderBox = find.byType(Slider);
+    expect(find.text('15 min'), findsAtLeastNWidgets(1));
+    final sliderBox = find.byType(DuoSlider);
     await tester.drag(sliderBox, const Offset(100, 0));
     await tester.pumpAndSettle();
     expect(sliderVal, greaterThan(15.0));
@@ -407,5 +407,164 @@ void main() {
       ),
       Duration.zero,
     );
+  });
+
+  testWidgets('Ported components render and animate cleanly (particles, streak, select, textarea, avatar, accordion, charts, bottom nav)',
+      (tester) async {
+    int streakCount = 5;
+    String? selectedOption = 'a';
+    int navIndex = 0;
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: false),
+        child: MaterialApp(
+          theme: DuoTheme.light(),
+          builder: (context, child) => DuoParticleOverlay(
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return Scaffold(
+                body: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DuoStreakPill(
+                        count: streakCount,
+                        state: DuoStreakState.active,
+                        tag: 'Hot',
+                        onTap: () => setState(() => streakCount++),
+                      ),
+                      const SizedBox(height: 12),
+                      const DuoAvatarGroup(
+                        avatars: [
+                          DuoAvatar(initials: 'A', size: DuoAvatarSize.sm),
+                          DuoAvatar(
+                            initials: 'B',
+                            size: DuoAvatarSize.sm,
+                            variant: DuoAvatarVariant.info,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const DuoTextArea(
+                        label: 'Notes',
+                        hintText: 'Write something',
+                        maxLength: 50,
+                      ),
+                      const SizedBox(height: 12),
+                      DuoSelect<String>(
+                        label: 'Target',
+                        value: selectedOption,
+                        options: const [
+                          DuoSelectOption(value: 'a', label: 'TikTok'),
+                          DuoSelectOption(value: 'b', label: 'Instagram'),
+                        ],
+                        onChanged: (v) => setState(() => selectedOption = v),
+                      ),
+                      const SizedBox(height: 12),
+                      const DuoAccordion(
+                        items: [
+                          DuoAccordionItem(
+                            title: 'How does it work?',
+                            body: '100% local tracking.',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const DuoAnimatedBarChart(
+                        points: [
+                          DuoBarSeriesPoint(
+                            label: 'Mon',
+                            primaryValue: 20,
+                            secondaryValue: 10,
+                          ),
+                        ],
+                        primaryColor: DuoPalette.blue500,
+                        secondaryColor: DuoPalette.red500,
+                      ),
+                      const SizedBox(height: 12),
+                      const DuoHeatmap(levels: [0, 1, 2, 3, 4, 2, 1]),
+                    ],
+                  ),
+                ),
+                bottomNavigationBar: DuoBottomNavBar(
+                  currentIndex: navIndex,
+                  onTap: (i) => setState(() => navIndex = i),
+                  items: const [
+                    DuoBottomNavItem(
+                      label: 'Dashboard',
+                      icon: LucideIcons.layoutDashboard,
+                    ),
+                    DuoBottomNavItem(
+                      label: 'Play',
+                      icon: LucideIcons.play,
+                      isHighlighted: true,
+                    ),
+                    DuoBottomNavItem(
+                      label: 'Settings',
+                      icon: LucideIcons.settings,
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Tap streak pill -> increments count and spawns flameBurst particles
+    await tester.tap(find.byType(DuoStreakPill));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(streakCount, 6);
+
+    // Tap accordion -> expands body
+    await tester.ensureVisible(find.text('How does it work?'));
+    await tester.tap(find.text('How does it work?'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('100% local tracking.'), findsOneWidget);
+
+    // Tap bottom nav Settings tab (index 2)
+    await tester.tap(find.text('Settings'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(navIndex, 2);
+
+    // DuoSlider tap-to-jump triggers smooth 500ms slide + settle bounce
+    double jumpVal = 10;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: false),
+        child: MaterialApp(
+          theme: DuoTheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 300,
+                child: StatefulBuilder(
+                  builder: (context, setState) {
+                    return DuoSlider(
+                      label: 'Jump',
+                      value: jumpVal,
+                      min: 0,
+                      max: 100,
+                      onChanged: (v) => setState(() => jumpVal = v),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tapAt(tester.getCenter(find.byType(DuoSlider)) + const Offset(80, 0));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    expect(jumpVal, greaterThan(50));
   });
 }

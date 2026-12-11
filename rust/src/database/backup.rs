@@ -8,7 +8,8 @@ use crate::analytics::rebuild_daily_stats;
 use crate::database::migrations::CURRENT_SCHEMA_VERSION;
 use crate::database::seed::{
     seed_defaults, KEY_DOOMSCROLL_MIN_MS, KEY_DOOMSCROLL_MIN_TRANSITIONS, KEY_EXTREME_MIN_MS,
-    KEY_THEME_PREFERENCE, KEY_TRACKING_ENABLED,
+    KEY_ONBOARDING_COMPLETED, KEY_THEME_PREFERENCE, KEY_TRACKING_ENABLED, KEY_USER_NAME,
+    MAX_USER_NAME_LEN,
 };
 use crate::database::session_store::{
     parse_classification, parse_confidence, parse_end_reason, parse_launch_origin,
@@ -402,6 +403,22 @@ pub fn validate_backup(payload: &BackupPayload) -> Result<(), DbError> {
                     return Err(DbError::Validation(format!(
                         "Invalid theme_preference '{}'",
                         setting.value
+                    )));
+                }
+            }
+            KEY_ONBOARDING_COMPLETED => {
+                if !matches!(setting.value.as_str(), "true" | "false" | "1" | "0") {
+                    return Err(DbError::Validation(format!(
+                        "Invalid onboarding_completed '{}'",
+                        setting.value
+                    )));
+                }
+            }
+            KEY_USER_NAME => {
+                let trimmed = setting.value.trim();
+                if trimmed.is_empty() || trimmed.chars().count() > MAX_USER_NAME_LEN {
+                    return Err(DbError::Validation(format!(
+                        "Invalid user_name length (must be 1..={MAX_USER_NAME_LEN})"
                     )));
                 }
             }

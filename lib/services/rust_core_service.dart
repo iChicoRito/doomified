@@ -24,6 +24,8 @@ abstract class RustCoreService {
   Future<void> setAppTrackingEnabled(String packageName, bool enabled);
   Future<void> setClassifierThresholds(frb.ClassifierThresholdsDto thresholds);
   Future<void> setThemePreference(String theme);
+  Future<String> setUserName(String name);
+  Future<void> setOnboardingCompleted(bool completed);
   Future<int> exportBackupToFile(String path);
   Future<frb.BackupImportResultDto> importBackupFromFile(
     String path,
@@ -127,6 +129,13 @@ class FrbRustCoreService implements RustCoreService {
   @override
   Future<void> setThemePreference(String theme) =>
       frb.setThemePreference(theme: theme);
+
+  @override
+  Future<String> setUserName(String name) => frb.setUserName(name: name);
+
+  @override
+  Future<void> setOnboardingCompleted(bool completed) =>
+      frb.setOnboardingCompleted(completed: completed);
 
   @override
   Future<int> exportBackupToFile(String path) =>

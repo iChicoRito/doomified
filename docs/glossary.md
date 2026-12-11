@@ -9,6 +9,6 @@
 | `Classification` | Rule-based session label: `Normal` (non-feed), `Casual` (feed below threshold), `Doomscrolling` (`>= 15 min` and `>= 20` estimated transitions), or `Extreme` (`>= 60 min` with doomscroll criteria met). Thresholds are configurable. |
 | `Uncertain confidence` | Fallback state (`Confidence::Uncertain`) recorded when required feed or scroll-transition signals are missing on a device/app version instead of guessing counts. |
 | `Reality Check` | Local, rule-based humorous comparisons generated from on-device totals (no AI or network calls). |
-| `Launch origin` | Optional marker recording whether a tracked app was opened from Doomscroll Tracker's dashboard launcher or directly from the home screen. |
+| `Launch origin` | Optional marker recording whether a tracked app was opened from Doomified's dashboard launcher or directly from the home screen. |
 | `Restricted settings` | Android security restriction on sideloaded APKs that requires manual approval in App info before Accessibility Service can be enabled. |
 | `DuoTheme / DuoColors` | Custom native Flutter light and dark design system (`lib/design_system/`) inspired by Duolingo's tactile 3D button and rounded card style, without streak/gem/heart pressure mechanics. |

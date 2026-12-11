@@ -72,6 +72,8 @@ User-configurable preferences and thresholds (key/value strings).
   - `extreme_min_duration_ms` = `3600000` (60 min)
   - `tracking_enabled` = `true`
   - `theme_preference` = `system` (`system` | `light` | `dark`)
+  - `user_name` = `Scroller`
+  - `onboarding_completed` = `false`
 
 ## Indexes
 

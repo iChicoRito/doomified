@@ -75,6 +75,18 @@ abstract final class DuoPalette {
   static const Color yellow800 = Color(0xFF7A5C00);
   static const Color yellow900 = Color(0xFF4D3A00);
 
+  // Medals (gold uses the yellow scale above)
+  static const Color silver200 = Color(0xFFC9D1D9);
+  static const Color silver50 = Color(0xFFF1F4F7);
+  static const Color silver400 = Color(0xFF9AA5B1);
+  static const Color silver700 = Color(0xFF4B5563);
+  static const Color silver200Dark = Color(0xFFD5DCE3);
+  static const Color copper200 = Color(0xFFE8B89A);
+  static const Color copper50 = Color(0xFFFBEDE4);
+  static const Color copper400 = Color(0xFFC77B4A);
+  static const Color copper700 = Color(0xFF8A4A22);
+  static const Color copper200Dark = Color(0xFFF0B48E);
+
   // Light neutrals (WCAG AA)
   static const Color white = Color(0xFFFFFFFF);
   static const Color snow = Color(0xFFF7F7F7);

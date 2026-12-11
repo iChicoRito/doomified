@@ -20,12 +20,14 @@ class HeroStatCard extends StatelessWidget {
     final todayDoomMs = summary.dayOverDay.todayDoomscrollMs.toInt();
     final deltaMs = summary.dayOverDay.feedDeltaMs;
     final deltaPct = summary.dayOverDay.feedDeltaPercent;
+    final doomRatio =
+        todayFeedMs > 0 ? (todayDoomMs / todayFeedMs).clamp(0.0, 1.0) : 0.0;
 
-    final (deltaLabel, deltaVariant) = _formatDelta(deltaMs, deltaPct);
+    final (deltaLabel, deltaColor) = _formatDelta(deltaMs, deltaPct, colors);
 
     return DuoCard(
       variant: DuoCardVariant.elevated,
-      padding: const EdgeInsets.all(DuoSpacing.s5),
+      padding: const EdgeInsets.all(DuoSpacing.s4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,10 +39,20 @@ class HeroStatCard extends StatelessWidget {
                 color: colors.textSecondary,
               ),
               const SizedBox(width: DuoSpacing.s2),
+              Expanded(
+                child: Text(
+                  'TIME SCROLLING TODAY',
+                  style: DuoTypography.caption.copyWith(
+                    fontSize: 10.5,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
               Text(
-                'TODAY\'S SHORT-VIDEO FEED TIME',
-                style: DuoTypography.caption.copyWith(
-                  color: colors.textSecondary,
+                deltaLabel,
+                style: DuoTypography.bodyBold.copyWith(
+                  fontSize: 12,
+                  color: deltaColor,
                 ),
               ),
             ],
@@ -50,27 +62,26 @@ class HeroStatCard extends StatelessWidget {
             formatDurationMs(todayFeedMs),
             style: DuoTypography.display.copyWith(color: colors.textPrimary),
           ),
-          const SizedBox(height: DuoSpacing.s3),
-          Wrap(
-            spacing: DuoSpacing.s2,
-            runSpacing: DuoSpacing.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              DuoChip(
-                label: 'Classified Doomscrolling: ${formatDurationMs(todayDoomMs)}',
-                variant: todayDoomMs > 0
-                    ? DuoChipVariant.danger
-                    : DuoChipVariant.success,
-                icon: LucideIcons.flame,
-              ),
-              DuoChip(
-                label: deltaLabel,
-                variant: deltaVariant,
-              ),
-            ],
+          const SizedBox(height: DuoSpacing.s2),
+          DuoProgressBar(
+            value: doomRatio,
+            color: todayDoomMs > 0 ? colors.danger : colors.brandPrimary,
+            deepColor:
+                todayDoomMs > 0 ? colors.dangerDeep : colors.brandPrimaryDeep,
+            height: 10,
+            showShimmer: todayDoomMs > 0,
+            semanticLabel: 'Doomscroll ratio',
+          ),
+          const SizedBox(height: DuoSpacing.s2),
+          DuoChip(
+            label: '${formatDurationMs(todayDoomMs)} of doomscrolling',
+            variant:
+                todayDoomMs > 0 ? DuoChipVariant.danger : DuoChipVariant.success,
+            size: DuoChipSize.sm,
+            icon: LucideIcons.flame,
           ),
           if (summary.hasUncertainSessions) ...[
-            const SizedBox(height: DuoSpacing.s4),
+            const SizedBox(height: DuoSpacing.s3),
             const DuoAlert(
               variant: DuoAlertVariant.warning,
               title: 'Uncertain classification',
@@ -83,17 +94,17 @@ class HeroStatCard extends StatelessWidget {
     );
   }
 
-  (String, DuoChipVariant) _formatDelta(int deltaMs, double? deltaPct) {
+  (String, Color) _formatDelta(int deltaMs, double? deltaPct, DuoColors colors) {
     if (deltaPct == null) {
-      return ('No yesterday baseline', DuoChipVariant.neutral);
+      return ('No baseline', colors.textSecondary);
     }
     if (deltaMs == 0) {
-      return ('Same as yesterday', DuoChipVariant.neutral);
+      return ('0% vs yday', colors.textSecondary);
     }
     final pctAbs = deltaPct.abs().round();
     if (deltaMs > 0) {
-      return ('+$pctAbs% vs yesterday', DuoChipVariant.danger);
+      return ('+$pctAbs% vs yday', colors.dangerText);
     }
-    return ('-$pctAbs% vs yesterday', DuoChipVariant.success);
+    return ('-$pctAbs% vs yday', colors.successText);
   }
 }

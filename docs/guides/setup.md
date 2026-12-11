@@ -40,10 +40,10 @@ Run the project locally.
 
 4. **On-device permissions (Android 13+ / Xiaomi HyperOS notes):**
    - On Xiaomi HyperOS, enable **Developer options -> Install via USB** before `adb install`.
-   - Open **Doomscroll Tracker** and grant **Usage Access**.
-   - On Android 13+ / HyperOS, sideloaded APKs hit `ACCESS_RESTRICTED_SETTINGS` for Accessibility. If **Use Doomscroll Tracker** in Accessibility Settings is greyed out (or blocked on tap), open **App Info** -> top-right `⋮` menu (or bottom of App Info) -> **Allow restricted settings**, then enable **Use Doomscroll Tracker** under **Downloaded apps**.
-   - Keep **Doomscroll Tracker** in Recents (do not swipe-kill it during a capture run, as HyperOS `SwipeUpClean` moves active Accessibility services into `Crashed services` until re-toggled).
-   - For debug signal inspection on MediaTek HyperOS devices (`[log.tag]: [M]`), `SignalInspector` logs at `Log.w` (tag `DoomscrollSignal`) and mirrors sanitized JSONL into app-private `cache/doomscroll_signals.jsonl` (pull via `adb exec-out run-as com.doomscroll.tracker cat cache/doomscroll_signals.jsonl`). `RustEventDispatcher` also mirrors live Rust engine snapshots into `cache/rust_tracking_snapshot.json` in debug builds.
+   - Open **Doomified** and grant **Usage Access**.
+   - On Android 13+ / HyperOS, sideloaded APKs hit `ACCESS_RESTRICTED_SETTINGS` for Accessibility. If **Use Doomified** in Accessibility Settings is greyed out (or blocked on tap), open **App Info** -> top-right `⋮` menu (or bottom of App Info) -> **Allow restricted settings**, then enable **Use Doomified** under **Downloaded apps**.
+   - Keep **Doomified** in Recents (do not swipe-kill it during a capture run, as HyperOS `SwipeUpClean` moves active Accessibility services into `Crashed services` until re-toggled).
+   - For debug signal inspection on MediaTek HyperOS devices (`[log.tag]: [M]`), `SignalInspector` logs at `Log.w` (tag `DoomscrollSignal`) and mirrors sanitized JSONL into app-private `cache/doomscroll_signals.jsonl` (pull via `adb exec-out run-as com.doomified.app cat cache/doomscroll_signals.jsonl`). `RustEventDispatcher` also mirrors live Rust engine snapshots into `cache/rust_tracking_snapshot.json` in debug builds.
 
 ## AI agent skills
 

@@ -1,6 +1,6 @@
 # Architecture overview
 
-Doomscroll Tracker is a local-only Android application that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels and lets users open those installed apps from one dashboard. It measures activity without blocking apps, manipulating feeds, or requiring user accounts or network access.
+Doomified is a local-only Android application that tracks short-form video scrolling on TikTok, Instagram Reels, and Facebook Reels and lets users open those installed apps from one dashboard. It measures activity without blocking apps, manipulating feeds, or requiring user accounts or network access.
 
 ## Parts
 
@@ -29,7 +29,7 @@ Kotlin (android/) ── UniFFI ──► Rust Core (rust/) ── Rusqlite (WAL
 
 ## External services
 
-Not used in this project. Doomscroll Tracker runs offline on-device with no backend, cloud database, analytics SDK, crash reporting service, or `android.permission.INTERNET`.
+Not used in this project. Doomified runs offline on-device with no backend, cloud database, analytics SDK, crash reporting service, or `android.permission.INTERNET`.
 
 | Service | Used for |
 |---|---|

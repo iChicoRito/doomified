@@ -1,6 +1,6 @@
-# Doomscroll Tracker
+# Doomified
 
-Doomscroll Tracker is a **local-only Android app** that tracks short-form video scrolling on **TikTok**, **Instagram Reels**, and **Facebook Reels** and lets you launch those installed apps from one dashboard. It measures activity without blocking apps, manipulating feeds, or requiring user accounts or network access.
+Doomified is a **local-only Android app** that tracks short-form video scrolling on **TikTok**, **Instagram Reels**, and **Facebook Reels** and lets you launch those installed apps from one dashboard. It measures activity without blocking apps, manipulating feeds, or requiring user accounts or network access.
 
 ## Privacy & Local-Only Guarantees
 
@@ -47,13 +47,14 @@ flutter build apk --release
 ## Sideloading & First-Time Setup (Android 13+)
 
 1. Install `build/app/outputs/flutter-apk/app-release.apk` onto your Android device (`adb install -r build/app/outputs/flutter-apk/app-release.apk`).
-2. Open **Doomscroll Tracker** and tap **Complete Setup** to grant:
+   - Upgrading from a build named Doomscroll Tracker (`com.doomscroll.tracker`)? The app ID is now `com.doomified.app`, so Android installs it as a separate app. Old tracking data stays in the old app; uninstall it and grant permissions again.
+2. Open **Doomified** and tap **Complete Setup** to grant:
    - **Usage Access** (used to reconcile the foreground app).
    - **Accessibility Service** (enabled under *Downloaded apps*).
-3. **Sideloaded APK Restricted Settings (Android 13+ / HyperOS):** If Accessibility is greyed out, open **App Info** (via the button in Setup or Settings) -> tap the 3-dot menu (or scroll down) -> **Allow restricted settings**, then return to Accessibility settings and enable **Doomscroll Tracker**.
+3. **Sideloaded APK Restricted Settings (Android 13+ / HyperOS):** If Accessibility is greyed out, open **App Info** (via the button in Setup or Settings) -> tap the 3-dot menu (or scroll down) -> **Allow restricted settings**, then return to Accessibility settings and enable **Doomified**.
 
 ## Known Limitations
 
 - **UI-structure dependence:** Short-video feed detection relies on Android accessibility view IDs and container structure for TikTok, Instagram, and Facebook; future app updates may change view IDs and trigger `Confidence::Uncertain` until detector rules are updated.
-- **OEM background killing (Xiaomi HyperOS / MIUI):** Swiping an app card out of Recents on HyperOS force-stops the app package and disconnects Accessibility Services. To prevent accidental swipe-kills, `MainActivity` sets `android:excludeFromRecents="true"` (open **Doomscroll Tracker** from your home screen/app drawer) and `DoomscrollAccessibilityService` runs in `:tracker`. Setting **Battery → No restrictions** in App Info is also recommended; any interrupted session is recovered at its last reliable observation on next startup without double counting.
+- **OEM background killing (Xiaomi HyperOS / MIUI):** Swiping an app card out of Recents on HyperOS force-stops the app package and disconnects Accessibility Services. To prevent accidental swipe-kills, `MainActivity` sets `android:excludeFromRecents="true"` (open **Doomified** from your home screen/app drawer) and `DoomscrollAccessibilityService` runs in `:tracker`. Setting **Battery → No restrictions** in App Info is also recommended; any interrupted session is recovered at its last reliable observation on next startup without double counting.
 - **Release signing:** The current `release` build type signs with the debug key (`signingConfigs.getByName("debug")`) for local sideloading; configure a release keystore in `android/app/build.gradle.kts` if distributing externally.

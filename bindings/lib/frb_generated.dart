@@ -64,7 +64,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 825043259;
+  int get rustContentHash => -550557754;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -130,9 +130,13 @@ abstract class RustLibApi extends BaseApi {
     required ClassifierThresholdsDto thresholds,
   });
 
+  Future<void> crateApiSetOnboardingCompleted({required bool completed});
+
   Future<void> crateApiSetThemePreference({required String theme});
 
   Future<void> crateApiSetTrackingEnabled({required bool enabled});
+
+  Future<String> crateApiSetUserName({required String name});
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -614,6 +618,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiSetOnboardingCompleted({required bool completed}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(completed, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiSetOnboardingCompletedConstMeta,
+        argValues: [completed],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSetOnboardingCompletedConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_onboarding_completed",
+        argNames: ["completed"],
+      );
+
+  @override
   Future<void> crateApiSetThemePreference({required String theme}) {
     return handler.executeNormal(
       NormalTask(
@@ -623,7 +658,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -653,7 +688,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -672,6 +707,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     debugName: "set_tracking_enabled",
     argNames: ["enabled"],
   );
+
+  @override
+  Future<String> crateApiSetUserName({required String name}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiSetUserNameConstMeta,
+        argValues: [name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSetUserNameConstMeta =>
+      const TaskConstMeta(debugName: "set_user_name", argNames: ["name"]);
 
   @protected
   String dco_decode_String(dynamic raw) {
@@ -738,13 +801,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AppSettingsDto dco_decode_app_settings_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return AppSettingsDto(
       trackingEnabled: dco_decode_bool(arr[0]),
       themePreference: dco_decode_String(arr[1]),
-      thresholds: dco_decode_classifier_thresholds_dto(arr[2]),
-      apps: dco_decode_list_app_preference_dto(arr[3]),
+      userName: dco_decode_String(arr[2]),
+      onboardingCompleted: dco_decode_bool(arr[3]),
+      thresholds: dco_decode_classifier_thresholds_dto(arr[4]),
+      apps: dco_decode_list_app_preference_dto(arr[5]),
     );
   }
 
@@ -1116,11 +1181,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_trackingEnabled = sse_decode_bool(deserializer);
     var var_themePreference = sse_decode_String(deserializer);
+    var var_userName = sse_decode_String(deserializer);
+    var var_onboardingCompleted = sse_decode_bool(deserializer);
     var var_thresholds = sse_decode_classifier_thresholds_dto(deserializer);
     var var_apps = sse_decode_list_app_preference_dto(deserializer);
     return AppSettingsDto(
       trackingEnabled: var_trackingEnabled,
       themePreference: var_themePreference,
+      userName: var_userName,
+      onboardingCompleted: var_onboardingCompleted,
       thresholds: var_thresholds,
       apps: var_apps,
     );
@@ -1570,6 +1639,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.trackingEnabled, serializer);
     sse_encode_String(self.themePreference, serializer);
+    sse_encode_String(self.userName, serializer);
+    sse_encode_bool(self.onboardingCompleted, serializer);
     sse_encode_classifier_thresholds_dto(self.thresholds, serializer);
     sse_encode_list_app_preference_dto(self.apps, serializer);
   }

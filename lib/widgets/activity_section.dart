@@ -1,14 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:doomscroll_bindings/bindings.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import '../design_system/design_system.dart';
 import '../providers/dashboard_provider.dart';
 import 'formatters.dart';
 
-class ActivitySection extends StatelessWidget {
+class ActivitySection extends StatefulWidget {
   const ActivitySection({
     super.key,
     required this.range,
@@ -21,274 +19,198 @@ class ActivitySection extends StatelessWidget {
   final ValueChanged<DashboardRange> onRangeChanged;
 
   @override
+  State<ActivitySection> createState() => _ActivitySectionState();
+}
+
+class _ActivitySectionState extends State<ActivitySection> {
+  final GlobalKey<DuoAnimatedBarChartState> _barKey = GlobalKey();
+  final GlobalKey<DuoAnimatedLineChartState> _lineKey = GlobalKey();
+  final GlobalKey<DuoAnimatedDonutChartState> _donutKey = GlobalKey();
+
+  void _replayAll() {
+    _barKey.currentState?.replay();
+    _lineKey.currentState?.replay();
+    _donutKey.currentState?.replay();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.duoColors;
-    final totalFeedMs = summary.totalFeedMs.toInt();
+    final totalFeedMs = widget.summary.totalFeedMs.toInt();
+
+    final series = widget.summary.dailySeries;
+    final visible =
+        series.length > 7 ? series.sublist(series.length - 7) : series;
+
+    final barPoints = visible.map((p) {
+      final date = p.localDate;
+      final shortLabel = date.length >= 10 ? date.substring(5) : date;
+      return DuoBarSeriesPoint(
+        label: shortLabel,
+        primaryValue: p.feedMs.toInt() / 60000.0,
+        secondaryValue: p.doomscrollMs.toInt() / 60000.0,
+      );
+    }).toList();
+
+    final linePoints = visible.map((p) {
+      final date = p.localDate;
+      final shortLabel = date.length >= 10 ? date.substring(5) : date;
+      return DuoLineSeriesPoint(
+        label: shortLabel,
+        value: p.feedMs.toInt() / 60000.0,
+      );
+    }).toList();
+
+    Color colorForApp(String name) => switch (name) {
+          'TikTok' => colors.brandPrimary,
+          'Instagram' => colors.premium,
+          _ => colors.info,
+        };
+
+    final donutSegments = widget.summary.perApp
+        .where((a) => a.feedMs > BigInt.zero && totalFeedMs > 0)
+        .map(
+          (a) => DuoDonutSegment(
+            fraction: a.feedMs.toInt() / totalFeedMs,
+            color: colorForApp(a.displayName),
+          ),
+        )
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Activity',
-          style: DuoTypography.h2.copyWith(color: colors.textPrimary),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Activity',
+              style: DuoTypography.h2.copyWith(color: colors.textPrimary),
+            ),
+            DuoButton(
+              label: 'Replay',
+              size: DuoButtonSize.sm,
+              variant: DuoButtonVariant.ghost,
+              icon: LucideIcons.rotateCcw,
+              onPressed: _replayAll,
+            ),
+          ],
         ),
-        const SizedBox(height: DuoSpacing.s3),
+        const SizedBox(height: DuoSpacing.s2),
         DuoSegmentedControl<DashboardRange>(
           segments: const {
             DashboardRange.day: 'Day',
             DashboardRange.week: 'Week',
             DashboardRange.month: 'Month',
           },
-          selected: range,
-          onChanged: onRangeChanged,
+          selected: widget.range,
+          onChanged: widget.onRangeChanged,
         ),
-        const SizedBox(height: DuoSpacing.s4),
-        DuoCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'FEED VS. DOOMSCROLLING (MIN)',
-                    style: DuoTypography.caption.copyWith(
-                      color: colors.textSecondary,
+        const SizedBox(height: DuoSpacing.s3),
+
+        DuoChartCard(
+          title: 'Daily scroll time',
+          legend: [
+            DuoChartLegendItem(label: 'Scrolling', color: colors.info),
+            DuoChartLegendItem(label: 'Doomscrolling', color: colors.danger),
+          ],
+          child: DuoAnimatedBarChart(
+            key: _barKey,
+            height: 150,
+            points: barPoints,
+            primaryColor: colors.info,
+            secondaryColor: colors.danger,
+          ),
+        ),
+        const SizedBox(height: DuoSpacing.s3),
+
+        DuoChartCard(
+          title: 'Your scroll trend',
+          legend: [
+            DuoChartLegendItem(label: 'Minutes', color: colors.brandPrimary),
+          ],
+          child: DuoAnimatedLineChart(
+            key: _lineKey,
+            height: 120,
+            points: linePoints,
+            lineColor: colors.brandPrimary,
+          ),
+        ),
+
+        if (widget.summary.perApp.isNotEmpty) ...[
+          const SizedBox(height: DuoSpacing.s3),
+
+          DuoChartCard(
+            title: 'Time by app',
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (donutSegments.isNotEmpty) ...[
+                  DuoAnimatedDonutChart(
+                    key: _donutKey,
+                    size: 92,
+                    strokeWidth: 12,
+                    segments: donutSegments,
+                    centerLabel: Text(
+                      formatDurationMs(totalFeedMs),
+                      style: DuoTypography.caption.copyWith(
+                        fontSize: 11,
+                        letterSpacing: 0,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
-                  Row(
-                    children: [
-                      _LegendDot(color: colors.info, label: 'Feed'),
-                      const SizedBox(width: DuoSpacing.s3),
-                      _LegendDot(color: colors.danger, label: 'Doom'),
-                    ],
-                  ),
+                  const SizedBox(width: DuoSpacing.s4),
                 ],
-              ),
-              const SizedBox(height: DuoSpacing.s4),
-              SizedBox(
-                height: 180,
-                child: _ActivityBarChart(
-                  series: summary.dailySeries,
-                  feedColor: colors.info,
-                  doomColor: colors.danger,
-                  gridColor: colors.surfaceBorder,
-                  labelColor: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: DuoSpacing.s4),
-              DuoDivider.solid(),
-              const SizedBox(height: DuoSpacing.s4),
-              Text(
-                'PER-APP BREAKDOWN',
-                style: DuoTypography.caption.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: DuoSpacing.s3),
-              ...summary.perApp.map((app) {
-                final appFeedMs = app.feedMs.toInt();
-                final ratio = totalFeedMs > 0 ? appFeedMs / totalFeedMs : 0.0;
-                final barColor = switch (app.displayName) {
-                  'TikTok' => colors.brandPrimary,
-                  'Instagram' => colors.premium,
-                  _ => colors.info,
-                };
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: DuoSpacing.s3),
+                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            app.displayName,
-                            style: DuoTypography.bodyBold.copyWith(
-                              color: colors.textPrimary,
+                    children: widget.summary.perApp.map((app) {
+                      final appFeedMs = app.feedMs.toInt();
+                      final ratio =
+                          totalFeedMs > 0 ? appFeedMs / totalFeedMs : 0.0;
+                      final barColor = colorForApp(app.displayName);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: DuoSpacing.s2),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  app.displayName,
+                                  style: DuoTypography.bodyBold.copyWith(
+                                    fontSize: 13.5,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  formatDurationMs(appFeedMs),
+                                  style: DuoTypography.body.copyWith(
+                                    fontSize: 12.5,
+                                    color: colors.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          Text(
-                            '${formatDurationMs(appFeedMs)} (${formatDurationMs(app.doomscrollMs.toInt())} doom)',
-                            style: DuoTypography.body.copyWith(
-                              fontSize: 13,
-                              color: colors.textSecondary,
+                            const SizedBox(height: 3),
+                            DuoProgressBar(
+                              value: ratio,
+                              color: barColor,
+                              height: 10,
+                              semanticLabel: '${app.displayName} share',
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: DuoSpacing.s1),
-                      DuoProgressBar(
-                        value: ratio,
-                        color: barColor,
-                        height: 12,
-                        semanticLabel: '${app.displayName} share',
-                      ),
-                    ],
+                          ],
+                        ),
+                      );
+                    }).toList(),
                   ),
-                );
-              }),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
-
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.duoColors;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: DuoTypography.body.copyWith(
-            fontSize: 12,
-            color: colors.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ActivityBarChart extends StatelessWidget {
-  const _ActivityBarChart({
-    required this.series,
-    required this.feedColor,
-    required this.doomColor,
-    required this.gridColor,
-    required this.labelColor,
-  });
-
-  final List<DailyTrendPointDto> series;
-  final Color feedColor;
-  final Color doomColor;
-  final Color gridColor;
-  final Color labelColor;
-
-  @override
-  Widget build(BuildContext context) {
-    if (series.isEmpty) {
-      return Center(
-        child: Text(
-          'No activity recorded yet',
-          style: DuoTypography.body.copyWith(color: labelColor),
-        ),
-      );
-    }
-
-    // Show up to the latest 7 buckets cleanly on mobile width.
-    final visible = series.length > 7
-        ? series.sublist(series.length - 7)
-        : series;
-
-    double maxMinutes = 0;
-    for (final p in visible) {
-      final f = p.feedMs.toInt() / 60000.0;
-      final d = p.doomscrollMs.toInt() / 60000.0;
-      maxMinutes = math.max(maxMinutes, math.max(f, d));
-    }
-    final maxY = maxMinutes > 0 ? (maxMinutes * 1.25).ceilToDouble() : 10.0;
-
-    return BarChart(
-      BarChartData(
-        maxY: maxY,
-        minY: 0,
-        alignment: BarChartAlignment.spaceAround,
-        borderData: FlBorderData(show: false),
-        gridData: FlGridData(
-          show: true,
-          drawVerticalLine: false,
-          horizontalInterval: maxY / 2,
-          getDrawingHorizontalLine: (_) => FlLine(
-            color: gridColor,
-            strokeWidth: 1,
-          ),
-        ),
-        titlesData: FlTitlesData(
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 32,
-              interval: maxY / 2,
-              getTitlesWidget: (val, _) => Text(
-                '${val.round()}m',
-                style: DuoTypography.body.copyWith(
-                  fontSize: 11,
-                  color: labelColor,
                 ),
-              ),
+              ],
             ),
           ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 24,
-              getTitlesWidget: (val, _) {
-                final idx = val.toInt();
-                if (idx < 0 || idx >= visible.length) {
-                  return const SizedBox.shrink();
-                }
-                final date = visible[idx].localDate;
-                final shortLabel = date.length >= 10
-                    ? date.substring(5)
-                    : date;
-                return Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    shortLabel,
-                    style: DuoTypography.body.copyWith(
-                      fontSize: 10,
-                      color: labelColor,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        barGroups: List.generate(visible.length, (i) {
-          final p = visible[i];
-          final feedMin = p.feedMs.toInt() / 60000.0;
-          final doomMin = p.doomscrollMs.toInt() / 60000.0;
-          return BarChartGroupData(
-            x: i,
-            barsSpace: 4,
-            barRods: [
-              BarChartRodData(
-                toY: feedMin,
-                width: 10,
-                color: feedColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-              ),
-              BarChartRodData(
-                toY: doomMin,
-                width: 10,
-                color: doomColor,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-              ),
-            ],
-          );
-        }),
-      ),
+        ],
+      ],
     );
   }
 }

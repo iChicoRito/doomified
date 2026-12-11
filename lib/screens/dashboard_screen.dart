@@ -7,26 +7,16 @@ import '../modals/setup_modal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/tracking_status_provider.dart';
-import '../sheets/settings_sheet.dart';
 import '../widgets/activity_section.dart';
-import '../widgets/app_launcher_section.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/hero_stat_card.dart';
 import '../widgets/quick_stats_grid.dart';
 import '../widgets/reality_check_card.dart';
-import '../widgets/recent_sessions_section.dart';
 
-class DashboardScreen extends ConsumerStatefulWidget {
+class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
-  @override
-  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
-}
-
-class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  bool _setupPromptChecked = false;
-
-  Future<void> _refreshAll() async {
+  Future<void> _refreshAll(WidgetRef ref) async {
     await Future.wait([
       ref.read(trackingStatusProvider.notifier).refresh(),
       ref.read(dashboardProvider.notifier).refresh(),
@@ -34,118 +24,120 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     ]);
   }
 
-  void _openSettings() {
-    DuoBottomSheet.show<void>(
-      context,
-      title: 'Settings',
-      child: const SettingsSheet(),
-    );
-  }
-
-  void _openSetup() {
-    SetupModal.show(context);
+  int _computeStreakDays(AnalyticsSummaryDto summary) {
+    if (summary.dailySeries.isEmpty) return 0;
+    int streak = 0;
+    for (int i = summary.dailySeries.length - 1; i >= 0; i--) {
+      if (summary.dailySeries[i].feedMs > BigInt.zero) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final trackingState = ref.watch(trackingStatusProvider);
     final dashboardState = ref.watch(dashboardProvider);
     final settingsState = ref.watch(settingsProvider);
 
-    if (!_setupPromptChecked && !trackingState.isLoading) {
-      _setupPromptChecked = true;
-      if (!trackingState.permissions.isReady &&
-          ModalRoute.of(context)?.isCurrent == true) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            // Only auto-open if permissions are still missing after initial frame.
-          }
-        });
-      }
-    }
-
     final summary = dashboardState.summary ?? _emptySummary(dashboardState.range);
+    final userName = settingsState.settings.userName;
+    final streakDays = _computeStreakDays(summary);
 
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: _refreshAll,
+          onRefresh: () => _refreshAll(ref),
           child: ListView(
-            padding: const EdgeInsets.all(DuoSpacing.s4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: DuoSpacing.s4,
+              vertical: DuoSpacing.s3,
+            ),
             children: [
-              DashboardHeader(
-                trackingState: trackingState,
-                trackingEnabled: settingsState.settings.trackingEnabled,
-                onRefresh: _refreshAll,
-                onOpenSettings: _openSettings,
-                onOpenSetup: _openSetup,
+              DuoReveal(
+                child: DashboardHeader(
+                  userName: userName,
+                  streakDays: streakDays,
+                  trackingState: trackingState,
+                  trackingEnabled: settingsState.settings.trackingEnabled,
+                ),
               ),
-              const SizedBox(height: DuoSpacing.s4),
+              const SizedBox(height: DuoSpacing.s3),
               if (!trackingState.permissions.isReady) ...[
-                DuoAlert(
-                  variant: DuoAlertVariant.warning,
-                  title: 'Permissions required',
-                  message:
-                      'Enable Usage Access and Accessibility Service to track short-video scrolling.',
+                DuoReveal(
+                  delay: const Duration(milliseconds: 40),
+                  child: Column(
+                    children: [
+                      const DuoAlert(
+                        variant: DuoAlertVariant.warning,
+                        title: 'Permissions required',
+                        message:
+                            'Enable Usage Access and Accessibility Service to track short-video scrolling.',
+                      ),
+                      const SizedBox(height: DuoSpacing.s2),
+                      DuoButton(
+                        label: 'Complete Setup',
+                        variant: DuoButtonVariant.info,
+                        size: DuoButtonSize.sm,
+                        expand: true,
+                        onPressed: () => SetupModal.show(context),
+                      ),
+                      const SizedBox(height: DuoSpacing.s3),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: DuoSpacing.s3),
-                DuoButton(
-                  label: 'Complete Setup',
-                  variant: DuoButtonVariant.info,
-                  expand: true,
-                  onPressed: _openSetup,
-                ),
-                const SizedBox(height: DuoSpacing.s4),
               ],
               if (dashboardState.error != null) ...[
-                DuoStateBlock(
-                  variant: DuoStateBlockVariant.error,
-                  title: 'Could not load stats',
-                  message: dashboardState.error!,
-                  actionLabel: 'Retry',
-                  onAction: _refreshAll,
+                DuoReveal(
+                  delay: const Duration(milliseconds: 60),
+                  child: DuoStateBlock(
+                    variant: DuoStateBlockVariant.error,
+                    title: 'Could not load stats',
+                    message: dashboardState.error!,
+                    actionLabel: 'Retry',
+                    onAction: () => _refreshAll(ref),
+                  ),
                 ),
-                const SizedBox(height: DuoSpacing.s4),
+                const SizedBox(height: DuoSpacing.s3),
               ] else if (dashboardState.isLoading &&
                   dashboardState.summary == null) ...[
-                DuoSkeleton.card(height: 140),
-                const SizedBox(height: DuoSpacing.s4),
-                DuoSkeleton.card(height: 110),
-                const SizedBox(height: DuoSpacing.s4),
+                DuoSkeleton.card(height: 128),
+                const SizedBox(height: DuoSpacing.s3),
+                DuoSkeleton.card(height: 100),
+                const SizedBox(height: DuoSpacing.s3),
               ] else ...[
-                HeroStatCard(summary: summary),
+                DuoReveal(
+                  delay: const Duration(milliseconds: 60),
+                  child: HeroStatCard(summary: summary),
+                ),
+                const SizedBox(height: DuoSpacing.s3),
+                DuoReveal(
+                  delay: const Duration(milliseconds: 110),
+                  child: QuickStatsGrid(summary: summary),
+                ),
                 const SizedBox(height: DuoSpacing.s4),
-                QuickStatsGrid(summary: summary),
-                const SizedBox(height: DuoSpacing.s5),
               ],
-              AppLauncherSection(
-                apps: dashboardState.installedApps,
-                perAppStats: summary.perApp,
-                onLaunch: (app) async {
-                  final res = await ref
-                      .read(dashboardProvider.notifier)
-                      .launchApp(app.packageName);
-                  if (!res.launched && mounted) {
-                    DuoToast.show(
-                      this.context,
-                      message: res.error ?? 'Failed to open ${app.displayName}.',
-                      variant: DuoAlertVariant.error,
-                    );
-                  }
-                },
+              DuoReveal(
+                delay: const Duration(milliseconds: 160),
+                child: ActivitySection(
+                  range: dashboardState.range,
+                  summary: summary,
+                  onRangeChanged: (r) =>
+                      ref.read(dashboardProvider.notifier).selectRange(r),
+                ),
               ),
               const SizedBox(height: DuoSpacing.s4),
-              ActivitySection(
-                range: dashboardState.range,
-                summary: summary,
-                onRangeChanged: (r) =>
-                    ref.read(dashboardProvider.notifier).selectRange(r),
+              DuoReveal(
+                delay: const Duration(milliseconds: 210),
+                child: RealityCheckCard(
+                  userName: userName,
+                  items: dashboardState.realityChecks,
+                ),
               ),
-              const SizedBox(height: DuoSpacing.s5),
-              RealityCheckCard(items: dashboardState.realityChecks),
-              const SizedBox(height: DuoSpacing.s5),
-              RecentSessionsSection(sessions: dashboardState.recentSessions),
-              const SizedBox(height: DuoSpacing.s6),
+              const SizedBox(height: DuoSpacing.s4),
             ],
           ),
         ),
