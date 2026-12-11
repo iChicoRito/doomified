@@ -146,7 +146,7 @@ void main() {
     await tester.tap(find.text('COMPLETE SETUP'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Local-Only Setup'), findsOneWidget);
+    expect(find.text('Setup'), findsOneWidget);
     expect(find.text('Sideloaded APK Note'), findsOneWidget);
 
     await tester.ensureVisible(find.text('OPEN USAGE ACCESS'));
@@ -174,7 +174,7 @@ void main() {
     await tester.ensureVisible(find.text('VERIFY PERMISSIONS'));
     await tester.tap(find.text('VERIFY PERMISSIONS'));
     await tester.pumpAndSettle();
-    expect(find.text('Local-Only Setup'), findsNothing);
+    expect(find.text('Setup'), findsNothing);
     expect(find.text('Permissions required'), findsNothing);
   });
 }

@@ -4,14 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../design_system/design_system.dart';
+import '../modals/setup_modal.dart';
+import '../modals/tracking_warning_modal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/tracking_status_provider.dart';
 import '../services/native_bridge.dart';
 import '../widgets/formatters.dart';
+import 'streak_screen.dart';
 
 /// Gamified Play Arena that dynamically ranks platforms by highest videos/scrolls
-/// watched (#1 Champion Spotlight + #2/#3 Challenger Grid) with live scoreboard.
+/// watched (#1 Champion Spotlight + #2/#3 ranking rows) with live scoreboard.
 class PlayScreen extends ConsumerWidget {
   const PlayScreen({super.key});
 
@@ -27,6 +30,39 @@ class PlayScreen extends ConsumerWidget {
     WidgetRef ref,
     InstalledAppInfo app,
   ) async {
+    final permissions = ref.read(trackingStatusProvider).permissions;
+    final settings = ref.read(settingsProvider).settings;
+    final issues = trackingIssues(
+      permissions: permissions,
+      settings: settings,
+      appName: app.displayName,
+    );
+    if (issues.isNotEmpty) {
+      final choice = await TrackingWarningModal.show(
+        context,
+        appName: app.displayName,
+        issues: issues,
+        needsSetup: !permissions.isReady,
+      );
+      if (!context.mounted || choice == null) return;
+      switch (choice) {
+        case TrackingWarningChoice.finishSetup:
+          await SetupModal.show(context);
+          return;
+        case TrackingWarningChoice.turnOnTracking:
+          final notifier = ref.read(settingsProvider.notifier);
+          if (!settings.trackingEnabled) await notifier.setTrackingEnabled(true);
+          for (final pref in settings.apps) {
+            if (pref.displayName == app.displayName && !pref.trackingEnabled) {
+              await notifier.setAppTrackingEnabled(pref.packageName, true);
+            }
+          }
+        case TrackingWarningChoice.openAnyway:
+          break;
+      }
+      if (!context.mounted) return;
+    }
+
     final res =
         await ref.read(dashboardProvider.notifier).launchApp(app.packageName);
     if (!context.mounted) return;
@@ -37,19 +73,6 @@ class PlayScreen extends ConsumerWidget {
         variant: DuoAlertVariant.error,
       );
     }
-  }
-
-  int _computeStreakDays(AnalyticsSummaryDto? summary) {
-    if (summary == null || summary.dailySeries.isEmpty) return 0;
-    int streak = 0;
-    for (int i = summary.dailySeries.length - 1; i >= 0; i--) {
-      if (summary.dailySeries[i].feedMs > BigInt.zero) {
-        streak++;
-      } else {
-        break;
-      }
-    }
-    return streak;
   }
 
   @override
@@ -65,7 +88,7 @@ class PlayScreen extends ConsumerWidget {
     final totalVideos = summary?.totalEstimatedTransitions ?? 0;
     final todayFeedMs = summary?.dayOverDay.todayFeedMs.toInt() ?? 0;
     final todayDoomMs = summary?.dayOverDay.todayDoomscrollMs.toInt() ?? 0;
-    final streakDays = _computeStreakDays(summary);
+    final streakDays = computeStreakDays(summary);
 
     final permsReady = trackingState.permissions.isReady;
     final trackingOn = settingsState.settings.trackingEnabled;
@@ -166,6 +189,7 @@ class PlayScreen extends ConsumerWidget {
                       count: streakDays,
                       state: streakState,
                       size: DuoStreakSize.sm,
+                      onTap: () => openStreakScreen(context, summary),
                     ),
                   ],
                 ),
@@ -246,29 +270,27 @@ class PlayScreen extends ConsumerWidget {
                 const SizedBox(height: DuoSpacing.s4),
               ],
 
-              // 4. #2 & #3 Challenger Grid
+              // 4. #2 & #3 Ranking rows
               if (challengerApps.isNotEmpty) ...[
                 DuoReveal(
                   delay: const Duration(milliseconds: 120),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: List.generate(challengerApps.length, (i) {
                       final app = challengerApps[i];
-                      return Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            right: i == challengerApps.length - 1
-                                ? 0
-                                : DuoSpacing.s3,
-                          ),
-                          child: _ChallengerTile(
-                            key: ValueKey(app.packageName),
-                            rank: i + 2,
-                            app: app,
-                            stat: statsFor(app),
-                            leaderVideos: championVideos,
-                            onLaunch: () => _launchApp(context, ref, app),
-                          ),
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: i == challengerApps.length - 1
+                              ? 0
+                              : DuoSpacing.s3,
+                        ),
+                        child: _ChallengerTile(
+                          key: ValueKey(app.packageName),
+                          rank: i + 2,
+                          app: app,
+                          stat: statsFor(app),
+                          leaderVideos: championVideos,
+                          onLaunch: () => _launchApp(context, ref, app),
                         ),
                       );
                     }),
@@ -506,52 +528,43 @@ class _ChallengerTile extends StatelessWidget {
           border: Border.all(color: colors.surfaceBorder, width: 2),
           boxShadow: DuoElevation.content(colors),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Row(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _RankPill(rank: rank),
-            ),
-            const SizedBox(height: DuoSpacing.s1),
-            Center(child: _AppEmblem(app: app, size: 48, accent: accent)),
-            const SizedBox(height: DuoSpacing.s2),
-            Text(
-              app.displayName,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: DuoTypography.bodyBold.copyWith(
-                color: colors.textPrimary,
+            _RankPill(rank: rank),
+            const SizedBox(width: DuoSpacing.s3),
+            _AppEmblem(app: app, size: 44, accent: accent),
+            const SizedBox(width: DuoSpacing.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    app.displayName,
+                    overflow: TextOverflow.ellipsis,
+                    style: DuoTypography.bodyBold.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$videos videos · $subtitle',
+                    overflow: TextOverflow.ellipsis,
+                    style: DuoTypography.body.copyWith(
+                      fontSize: 12.5,
+                      color: colors.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              '$videos videos',
-              textAlign: TextAlign.center,
-              style: DuoTypography.bodyBold.copyWith(
-                fontSize: 13,
-                color: colors.textSecondary,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: DuoTypography.body.copyWith(
-                fontSize: 11.5,
-                color: colors.textTertiary,
-              ),
-            ),
-            const SizedBox(height: DuoSpacing.s3),
+            const SizedBox(width: DuoSpacing.s2),
             DuoButton(
               label: 'Open',
               size: DuoButtonSize.sm,
               variant: app.installed
                   ? DuoButtonVariant.info
                   : DuoButtonVariant.disabled,
-              expand: true,
               icon: LucideIcons.externalLink,
               semanticLabel: 'Open ${app.displayName}',
               onPressed: app.installed ? onLaunch : null,

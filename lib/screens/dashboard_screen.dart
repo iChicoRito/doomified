@@ -9,6 +9,7 @@ import '../providers/settings_provider.dart';
 import '../providers/tracking_status_provider.dart';
 import '../widgets/activity_section.dart';
 import '../widgets/dashboard_header.dart';
+import '../widgets/formatters.dart';
 import '../widgets/hero_stat_card.dart';
 import '../widgets/quick_stats_grid.dart';
 import '../widgets/reality_check_card.dart';
@@ -24,19 +25,6 @@ class DashboardScreen extends ConsumerWidget {
     ]);
   }
 
-  int _computeStreakDays(AnalyticsSummaryDto summary) {
-    if (summary.dailySeries.isEmpty) return 0;
-    int streak = 0;
-    for (int i = summary.dailySeries.length - 1; i >= 0; i--) {
-      if (summary.dailySeries[i].feedMs > BigInt.zero) {
-        streak++;
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trackingState = ref.watch(trackingStatusProvider);
@@ -45,7 +33,7 @@ class DashboardScreen extends ConsumerWidget {
 
     final summary = dashboardState.summary ?? _emptySummary(dashboardState.range);
     final userName = settingsState.settings.userName;
-    final streakDays = _computeStreakDays(summary);
+    final streakDays = computeStreakDays(summary);
 
     return Scaffold(
       body: SafeArea(

@@ -20,6 +20,7 @@ class DoomscrollAccessibilityService : AccessibilityService() {
     private var usageStatsHelper: UsageStatsHelper? = null
     private var signalInspector: SignalInspector? = null
     private var rustDispatcher: RustEventDispatcher? = null
+    private var trackingNotification: TrackingNotification? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -91,7 +92,21 @@ class DoomscrollAccessibilityService : AccessibilityService() {
             }
             helper.registerScreenReceiver()
             usageStatsHelper = helper
-            rustDispatcher = RustEventDispatcher(applicationContext, helper)
+            val notification = TrackingNotification(applicationContext)
+            trackingNotification = notification
+            val dispatcher = RustEventDispatcher(applicationContext, helper) { snapshot ->
+                try {
+                    notification.update(snapshot)
+                } catch (_: Exception) {
+                    // A notification failure must never stop tracking.
+                }
+            }
+            rustDispatcher = dispatcher
+            try {
+                notification.update(dispatcher.currentSnapshot())
+            } catch (_: Exception) {
+                notification.showIdle()
+            }
         }
         if (signalInspector == null) {
             signalInspector = SignalInspector(applicationContext)
@@ -124,6 +139,8 @@ class DoomscrollAccessibilityService : AccessibilityService() {
         )
         rustDispatcher?.shutdown()
         rustDispatcher = null
+        trackingNotification?.cancel()
+        trackingNotification = null
         usageStatsHelper?.unregisterScreenReceiver()
         usageStatsHelper = null
         signalInspector = null

@@ -1,0 +1,849 @@
+/* ========================================================================
+     SHARED MASTER LOOP & TIMING VARIABLES
+     Master loop = 8s; every duration divides evenly into 8s (8s, 4s, 2s, 1.6s, 1s).
+     ======================================================================== */
+  svg {
+    --loop: 8s;
+    --half: 4s;
+    --quarter: 2s;
+    --fifth: 1.6s;
+    --eighth: 1s;
+    --ease: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+
+  /* Ensure every animated part pivots cleanly around its own bounding box */
+  [class*="p0"], [class*="p1"], .hem-wobble {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+
+  /* Shared wavy hem wobble & organic 150ms blink (1.875% of 8s loop) */
+  .hem-wobble {
+    transform-origin: 50% 15%;
+    animation: hemWobble var(--quarter) var(--ease) infinite;
+  }
+  @keyframes hemWobble {
+    0%, 100% { transform: skewX(-1.3deg) scaleX(1.006); }
+    50%      { transform: skewX(1.3deg)  scaleX(0.994); }
+  }
+  /* Browser-proof blinking (4s cycle divides evenly into 8s master loop, ~240ms smooth close-open) */
+  .eye-blink {
+    transform-origin: 0px 0px;
+    animation: eyeBlink var(--half) var(--ease) infinite;
+    will-change: transform;
+  }
+  .eye-blink-inline {
+    animation: eyeBlink var(--half) var(--ease) infinite;
+    will-change: transform;
+  }
+  .blink-d01 { animation-delay: -0.4s; }
+  .blink-d03 { animation-delay: -1.1s; }
+  .blink-d04 { animation-delay: -2.2s; }
+  .blink-d06 { animation-delay: -0.9s; }
+  .blink-d07 { animation-delay: -2.8s; }
+  .blink-d08 { animation-delay: -1.5s; }
+  .blink-d11 { animation-delay: -3.2s; }
+  .blink-d13 { animation-delay: -0.2s; }
+  .blink-d14 { animation-delay: -1.9s; }
+  .blink-d15 { animation-delay: -2.5s; }
+
+  @keyframes eyeBlink {
+    0%, 44%, 50%, 100% { transform: scaleY(1); }
+    47%                { transform: scaleY(0.04); }
+  }
+
+  /* ========================================================================
+     01. WELCOME!
+     Moves: happy floating bounce + breathing body & wavy hem, alternating
+     left waving arm & right checklist-tilting arm, bobbing checklist with
+     pulsing checkmarks, blinking eyes & happy mouth, drifting wind swooshes,
+     and synced floor shadow.
+     ======================================================================== */
+  .p01-body       { transform-origin: 50% 85%; animation: p01Bounce var(--half) var(--ease) infinite 0s; }
+  .p01-hem        { animation-delay: -0.2s; }
+  .p01-face       { transform-origin: 50% 60%; animation: p01Bounce var(--half) var(--ease) infinite -0.06s; }
+  .p01-blink      { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -1.2s; }
+  .p01-mouth      { transform-origin: 50% 25%; animation: p01Mouth var(--quarter) var(--ease) infinite -0.1s; }
+  .p01-arm-left   { transform-origin: 90% 72%; animation: p01WaveL var(--quarter) var(--ease) infinite -0.1s; }
+  .p01-arm-right  { transform-origin: 10% 72%; animation: p01TiltR var(--quarter) var(--ease) infinite -0.12s; }
+  .p01-checklist  { transform-origin: 18% 82%; animation: p01Checklist var(--quarter) var(--ease) infinite -0.14s; }
+  .p01-check-1    { transform-origin: 50% 50%; animation: p01CheckPulse var(--quarter) var(--ease) infinite 0s; }
+  .p01-check-2    { transform-origin: 50% 50%; animation: p01CheckPulse var(--quarter) var(--ease) infinite -0.5s; }
+  .p01-swoosh-1   { animation: p01Swoosh var(--quarter) var(--ease) infinite 0s; }
+  .p01-swoosh-2   { animation: p01Swoosh var(--quarter) var(--ease) infinite -0.6s; }
+  .p01-shadow     { transform-origin: 50% 50%; animation: p01Shadow var(--half) var(--ease) infinite 0s; }
+
+  @keyframes p01Bounce {
+    0%, 100% { transform: translateY(0px) scaleX(1.01) scaleY(0.99); }
+    25%      { transform: translateY(-7px) scaleX(0.985) scaleY(1.022); }
+    50%      { transform: translateY(0px) scaleX(1.01) scaleY(0.99); }
+    75%      { transform: translateY(-7px) scaleX(0.985) scaleY(1.022); }
+  }
+  @keyframes p01Mouth {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+  @keyframes p01WaveL {
+    0%, 100% { transform: rotate(-6deg) translateY(0px); }
+    50%      { transform: rotate(15deg) translateY(-5px); }
+  }
+  @keyframes p01TiltR {
+    0%, 100% { transform: rotate(4deg) translateY(0px); }
+    50%      { transform: rotate(-6deg) translateY(-6px); }
+  }
+  @keyframes p01Checklist {
+    0%, 100% { transform: rotate(3deg) translateY(0px); }
+    50%      { transform: rotate(-5deg) translateY(-7px); }
+  }
+  @keyframes p01CheckPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50%      { transform: scale(1.18); opacity: 1; }
+  }
+  @keyframes p01Swoosh {
+    0%, 100% { transform: translateX(4px); opacity: 0.3; }
+    50%      { transform: translateX(-8px); opacity: 0.95; }
+  }
+  @keyframes p01Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    25%, 75% { transform: scaleX(0.86); opacity: 0.65; }
+    50%      { transform: scaleX(1); opacity: 1; }
+  }
+
+  /* ========================================================================
+     02. IN THE TRANCE
+     Moves: slow hypnotized figure-eight body & head sway + wavy hem,
+     opposite-spinning spiral eyes (360° per 4s), lagged arms & phone with
+     faint scrolling screen glow, pulsing left motion lines, and floor shadow.
+     ======================================================================== */
+  .p02-body        { transform-origin: 50% 88%; animation: p02Fig8 var(--loop) var(--ease) infinite -0.5s; }
+  .p02-hem         { animation-duration: var(--half); animation-delay: -0.7s; }
+  .p02-face        { transform-origin: 50% 60%; animation: p02Fig8 var(--loop) var(--ease) infinite -0.56s; }
+  .p02-spiral-l    { transform-origin: 50% 50%; animation: p02SpinCW var(--half) linear infinite; }
+  .p02-spiral-r    { transform-origin: 50% 50%; animation: p02SpinCCW var(--half) linear infinite; }
+  .p02-mouth       { transform-origin: 50% 50%; animation: p02Mouth var(--quarter) var(--ease) infinite; }
+  .p02-arms        { transform-origin: 35% 50%; animation: p02Fig8 var(--loop) var(--ease) infinite -0.61s; }
+  .p02-phone       { transform-origin: 50% 70%; animation: p02Fig8 var(--loop) var(--ease) infinite -0.63s; }
+  .p02-scroll-glow { animation: p02ScrollGlow var(--quarter) var(--ease) infinite; }
+  .p02-motion-1    { animation: p02MotionPulse var(--quarter) var(--ease) infinite 0s; }
+  .p02-motion-2    { animation: p02MotionPulse var(--quarter) var(--ease) infinite -0.6s; }
+  .p02-shadow      { transform-origin: 50% 50%; animation: p02Shadow var(--loop) var(--ease) infinite -0.5s; }
+
+  @keyframes p02Fig8 {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg) scaleX(1) scaleY(1); }
+    12.5%    { transform: translate(4px, -4px) rotate(1.8deg) scaleX(0.99) scaleY(1.018); }
+    25%      { transform: translate(6px, 0px) rotate(2.4deg) scaleX(1.008) scaleY(0.992); }
+    37.5%    { transform: translate(3px, 4px) rotate(1.2deg) scaleX(1.012) scaleY(0.988); }
+    50%      { transform: translate(0px, 0px) rotate(0deg) scaleX(1) scaleY(1); }
+    62.5%    { transform: translate(-4px, -4px) rotate(-1.8deg) scaleX(0.99) scaleY(1.018); }
+    75%      { transform: translate(-6px, 0px) rotate(-2.4deg) scaleX(1.008) scaleY(0.992); }
+    87.5%    { transform: translate(-3px, 4px) rotate(-1.2deg) scaleX(1.012) scaleY(0.988); }
+  }
+  @keyframes p02SpinCW  { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes p02SpinCCW { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
+  @keyframes p02Mouth {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.12); }
+  }
+  @keyframes p02ScrollGlow {
+    0%, 100% { transform: translateY(16px); opacity: 0.12; }
+    50%      { transform: translateY(-6px); opacity: 0.55; }
+  }
+  @keyframes p02MotionPulse {
+    0%, 100% { transform: translateX(2px); opacity: 0.35; }
+    50%      { transform: translateX(-5px); opacity: 0.95; }
+  }
+  @keyframes p02Shadow {
+    0%, 100% { transform: translateX(0px) scaleX(1); opacity: 0.9; }
+    25%      { transform: translateX(5px) scaleX(0.94); opacity: 0.8; }
+    50%      { transform: translateX(0px) scaleX(1); opacity: 0.9; }
+    75%      { transform: translateX(-5px) scaleX(0.94); opacity: 0.8; }
+  }
+
+  /* ========================================================================
+     03. THE SHOCK!
+     Moves: smooth startle scale-up & settle on body + wavy hem, widening eyes
+     with blink, trembling open mouth, sliding & re-forming sweat drop,
+     fluttering arms, shaking timer phone with sweeping timer hand, drifting
+     base swooshes, and floor shadow.
+     ======================================================================== */
+  .p03-body       { transform-origin: 50% 85%; animation: p03Startle var(--half) var(--ease) infinite -1.0s; }
+  .p03-hem        { animation-duration: var(--fifth); animation-delay: -0.3s; }
+  .p03-face       { transform-origin: 50% 55%; animation: p03Startle var(--half) var(--ease) infinite -1.05s; }
+  .p03-eye-l      { transform-origin: 50% 50%; animation: p03EyePulse var(--half) var(--ease) infinite -1.0s; }
+  .p03-eye-r      { transform-origin: 50% 50%; animation: p03EyePulse var(--half) var(--ease) infinite -1.0s; }
+  .p03-mouth      { transform-origin: 50% 45%; animation: p03MouthTremble var(--eighth) var(--ease) infinite; }
+  .p03-sweat      { transform-origin: 50% 20%; animation: p03Sweat var(--quarter) var(--ease) infinite -0.4s; }
+  .p03-arm-left   { transform-origin: 88% 72%; animation: p03FlutterL var(--fifth) var(--ease) infinite -0.9s; }
+  .p03-arm-right  { transform-origin: 12% 72%; animation: p03FlutterR var(--fifth) var(--ease) infinite -0.92s; }
+  .p03-phone      { transform-origin: 50% 85%; animation: p03PhoneShake var(--eighth) var(--ease) infinite -0.1s; }
+  .p03-timer-hand { transform-origin: 0% 100%; animation: p03TimerSweep var(--half) linear infinite; }
+  .p03-swoosh-1   { animation: p03Swoosh var(--quarter) var(--ease) infinite 0s; }
+  .p03-swoosh-2   { animation: p03Swoosh var(--quarter) var(--ease) infinite -0.5s; }
+  .p03-shadow     { transform-origin: 50% 50%; animation: p03Shadow var(--half) var(--ease) infinite -1.0s; }
+
+  @keyframes p03Startle {
+    0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+    18%      { transform: translateY(-9px) scaleX(0.97) scaleY(1.045); }
+    38%      { transform: translateY(-2px) scaleX(1.015) scaleY(0.985); }
+    65%      { transform: translateY(-5px) scaleX(0.992) scaleY(1.015); }
+  }
+  @keyframes p03EyePulse {
+    0%, 100% { transform: scale(1); }
+    18%      { transform: scale(1.08); }
+    45%      { transform: scale(0.98); }
+    70%      { transform: scale(1.03); }
+  }
+  @keyframes p03MouthTremble {
+    0%, 100% { transform: translateX(0px) scaleY(1); }
+    25%      { transform: translateX(-1.5px) scaleY(1.04); }
+    50%      { transform: translateX(1.5px) scaleY(0.97); }
+    75%      { transform: translateX(-1px) scaleY(1.03); }
+  }
+  @keyframes p03Sweat {
+    0%   { transform: translateY(-3px) scale(0.75); opacity: 0; }
+    20%  { transform: translateY(0px) scale(1); opacity: 1; }
+    80%  { transform: translateY(14px) scale(0.96); opacity: 0.9; }
+    100% { transform: translateY(18px) scale(0.75); opacity: 0; }
+  }
+  @keyframes p03FlutterL {
+    0%, 100% { transform: rotate(-4deg) translateY(0px); }
+    50%      { transform: rotate(9deg) translateY(-5px); }
+  }
+  @keyframes p03FlutterR {
+    0%, 100% { transform: rotate(4deg) translateY(0px); }
+    50%      { transform: rotate(-9deg) translateY(-5px); }
+  }
+  @keyframes p03PhoneShake {
+    0%, 100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(5deg); }
+  }
+  @keyframes p03TimerSweep {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes p03Swoosh {
+    0%, 100% { transform: translateX(-4px); opacity: 0.35; }
+    50%      { transform: translateX(8px); opacity: 0.95; }
+  }
+  @keyframes p03Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    18%      { transform: scaleX(0.84); opacity: 0.62; }
+    38%      { transform: scaleX(0.97); opacity: 0.9; }
+    65%      { transform: scaleX(0.91); opacity: 0.78; }
+  }
+
+  /* ========================================================================
+     04. TIME FOR A BREAK
+     Moves: slow relaxed sway + breathing body & wavy hem, slow blink & content
+     smile, gently waving left arm, coffee mug & right arm lifting toward mouth
+     with rising fading steam wisps, and synced floor shadow.
+     ======================================================================== */
+  .p04-body      { transform-origin: 50% 88%; animation: p04Sway var(--half) var(--ease) infinite -1.5s; }
+  .p04-hem       { animation-duration: var(--half); animation-delay: -1.6s; }
+  .p04-face      { transform-origin: 50% 60%; animation: p04Sway var(--half) var(--ease) infinite -1.56s; }
+  .p04-blink     { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -5.0s; }
+  .p04-smile     { transform-origin: 50% 50%; animation: p04Smile var(--half) var(--ease) infinite -1.5s; }
+  .p04-arm-left  { transform-origin: 88% 72%; animation: p04WaveL var(--half) var(--ease) infinite -1.38s; }
+  .p04-arm-right { transform-origin: 85% 30%; animation: p04MugLift var(--half) var(--ease) infinite -1.4s; }
+  .p04-mug       { transform-origin: 72% 65%; animation: p04MugLift var(--half) var(--ease) infinite -1.38s; }
+  .p04-steam-1   { animation: p04Steam var(--half) var(--ease) infinite 0s; }
+  .p04-steam-2   { animation: p04Steam var(--half) var(--ease) infinite -2.0s; }
+  .p04-shadow    { transform-origin: 50% 50%; animation: p04Shadow var(--half) var(--ease) infinite -1.5s; }
+
+  @keyframes p04Sway {
+    0%, 100% { transform: translateY(0px) rotate(-1.5deg) scaleX(1.008) scaleY(0.992); }
+    50%      { transform: translateY(-6px) rotate(1.5deg) scaleX(0.986) scaleY(1.022); }
+  }
+  @keyframes p04Smile {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+  @keyframes p04WaveL {
+    0%, 100% { transform: rotate(-5deg) translateY(0px); }
+    50%      { transform: rotate(9deg) translateY(-5px); }
+  }
+  @keyframes p04MugLift {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+    50%      { transform: translate(2px, -11px) rotate(-6deg); }
+  }
+  @keyframes p04Steam {
+    0%   { transform: translateY(4px) scaleY(0.75); opacity: 0; }
+    30%  { opacity: 0.58; }
+    75%  { transform: translateY(-7px) scaleY(1.05); opacity: 0.25; }
+    100% { transform: translateY(-11px) scaleY(1.08); opacity: 0; }
+  }
+  @keyframes p04Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50%      { transform: scaleX(0.89); opacity: 0.72; }
+  }
+
+  /* ========================================================================
+     05. BRAIN FRIED
+     Moves: heavy slumped breathing rise & fall squashing from base, sinking &
+     recovering face with drooping half-blinking eyelids & weary mouth, faint
+     screen flicker on dropped floor tablet, and breathing ground shadow.
+     ======================================================================== */
+  .p05-body           { transform-origin: 50% 96%; animation: p05Fried var(--half) var(--ease) infinite -2.0s; }
+  .p05-face           { transform-origin: 50% 85%; animation: p05FaceSink var(--half) var(--ease) infinite -1.9s; }
+  .p05-eye-droop      { transform-origin: 50% 40%; animation: p05HalfBlink var(--half) var(--ease) infinite -1.9s; }
+  .p05-mouth          { transform-origin: 50% 50%; animation: p05Mouth var(--half) var(--ease) infinite -1.9s; }
+  .p05-screen-flicker { animation: p05Flicker var(--quarter) var(--ease) infinite -0.4s; }
+  .p05-shadow         { transform-origin: 50% 50%; animation: p05Shadow var(--half) var(--ease) infinite -2.0s; }
+
+  @keyframes p05Fried {
+    0%, 100% { transform: scaleX(1) scaleY(1); }
+    50%      { transform: scaleX(1.028) scaleY(0.955); }
+  }
+  @keyframes p05FaceSink {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(5px); }
+  }
+  @keyframes p05HalfBlink {
+    0%, 100% { transform: scaleY(1); }
+    45%      { transform: scaleY(0.55); }
+    55%      { transform: scaleY(0.45); }
+    70%      { transform: scaleY(1); }
+  }
+  @keyframes p05Mouth {
+    0%, 100% { transform: scaleY(1); }
+    50%      { transform: scaleY(0.86); }
+  }
+  @keyframes p05Flicker {
+    0%, 100% { opacity: 0.92; }
+    35%      { opacity: 0.65; }
+    65%      { opacity: 1; }
+    85%      { opacity: 0.72; }
+  }
+  @keyframes p05Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 0.92; }
+    50%      { transform: scaleX(1.04); opacity: 1; }
+  }
+
+  /* ========================================================================
+     06. ANALYTICS GEEK
+     Moves: floating bob + breathing body & wavy hem, eyes shifting side to
+     side behind glasses + blink, sweeping glasses lens glint, writing-tilt
+     clipboard & left arm, gesturing right arm, staggered growing/shrinking
+     bar chart bars, and synced floor shadow.
+     ======================================================================== */
+  .p06-body      { transform-origin: 50% 88%; animation: p06Bob var(--half) var(--ease) infinite -2.4s; }
+  .p06-hem       { animation-delay: -2.5s; }
+  .p06-face      { transform-origin: 50% 60%; animation: p06Bob var(--half) var(--ease) infinite -2.46s; }
+  .p06-eye-shift { transform-origin: 50% 50%; animation: p06EyeShift var(--half) var(--ease) infinite -0.4s; }
+  .p06-blink     { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -2.4s; }
+  .p06-glasses   { transform-origin: 50% 50%; animation: p06Bob var(--half) var(--ease) infinite -2.36s; }
+  .p06-glint-1   { animation: p06Glint var(--half) var(--ease) infinite 0s; }
+  .p06-glint-2   { animation: p06Glint var(--half) var(--ease) infinite -0.25s; }
+  .p06-arm-right { transform-origin: 10% 78%; animation: p06Gesture var(--quarter) var(--ease) infinite -2.3s; }
+  .p06-arm-left  { transform-origin: 20% 25%; animation: p06ClipTilt var(--quarter) var(--ease) infinite -2.28s; }
+  .p06-clipboard { transform-origin: 25% 65%; animation: p06ClipTilt var(--quarter) var(--ease) infinite -2.26s; }
+  .p06-bar-1     { transform-origin: 50% 100%; animation: p06Bar var(--quarter) var(--ease) infinite 0s; }
+  .p06-bar-2     { transform-origin: 50% 100%; animation: p06Bar var(--quarter) var(--ease) infinite -0.66s; }
+  .p06-bar-3     { transform-origin: 50% 100%; animation: p06Bar var(--quarter) var(--ease) infinite -1.33s; }
+  .p06-shadow    { transform-origin: 50% 50%; animation: p06Shadow var(--half) var(--ease) infinite -2.4s; }
+
+  @keyframes p06Bob {
+    0%, 100% { transform: translateY(0px) rotate(-1deg) scaleX(1.006) scaleY(0.994); }
+    50%      { transform: translateY(-6px) rotate(1.5deg) scaleX(0.986) scaleY(1.022); }
+  }
+  @keyframes p06EyeShift {
+    0%, 100% { transform: translateX(-3px); }
+    50%      { transform: translateX(4px); }
+  }
+  @keyframes p06Glint {
+    0%, 100% { transform: translateX(-10px); opacity: 0; }
+    35%      { opacity: 0.7; }
+    70%      { transform: translateX(10px); opacity: 0; }
+  }
+  @keyframes p06Gesture {
+    0%, 100% { transform: rotate(3deg) translateY(0px); }
+    50%      { transform: rotate(-9deg) translateY(-5px); }
+  }
+  @keyframes p06ClipTilt {
+    0%, 100% { transform: rotate(-3deg) translateY(0px); }
+    50%      { transform: rotate(4deg) translateY(-5px); }
+  }
+  @keyframes p06Bar {
+    0%, 100% { transform: scaleY(1); }
+    50%      { transform: scaleY(0.62); }
+  }
+  @keyframes p06Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50%      { transform: scaleX(0.89); opacity: 0.72; }
+  }
+
+  /* ========================================================================
+     07. CAUGHT RED-HANDED
+     Moves: nervous side-to-side body shift + breathing & wavy hem, darting
+     left-right pupils + blink, sliding/re-forming sweat drop, twitching grin,
+     tucked arm & wobbling hidden phone behind back, and shifting floor shadow.
+     ======================================================================== */
+  .p07-body   { transform-origin: 50% 88%; animation: p07Shift var(--half) var(--ease) infinite -3.0s; }
+  .p07-hem    { animation-delay: -3.1s; }
+  .p07-face   { transform-origin: 50% 60%; animation: p07Shift var(--half) var(--ease) infinite -3.05s; }
+  .p07-pupil  { transform-origin: 50% 50%; animation: p07Dart var(--half) var(--ease) infinite -0.6s; }
+  .p07-blink  { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -6.2s; }
+  .p07-grin   { transform-origin: 50% 50%; animation: p07Grin var(--quarter) var(--ease) infinite; }
+  .p07-sweat  { transform-origin: 50% 20%; animation: p03Sweat var(--quarter) var(--ease) infinite -1.1s; }
+  .p07-arm    { transform-origin: 85% 35%; animation: p07ArmTuck var(--half) var(--ease) infinite -2.9s; }
+  .p07-phone  { transform-origin: 65% 60%; animation: p07PhoneWobble var(--quarter) var(--ease) infinite -2.88s; }
+  .p07-shadow { transform-origin: 50% 50%; animation: p07Shadow var(--half) var(--ease) infinite -3.0s; }
+
+  @keyframes p07Shift {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg) scaleX(1) scaleY(1); }
+    25%      { transform: translate(-5px, -4px) rotate(-1.8deg) scaleX(0.988) scaleY(1.02); }
+    50%      { transform: translate(0px, 0px) rotate(0deg) scaleX(1.008) scaleY(0.992); }
+    75%      { transform: translate(4px, -3px) rotate(1.4deg) scaleX(0.99) scaleY(1.018); }
+  }
+  @keyframes p07Dart {
+    0%, 100% { transform: translateX(-4px); }
+    35%      { transform: translateX(6px); }
+    65%      { transform: translateX(-5px); }
+    85%      { transform: translateX(4px); }
+  }
+  @keyframes p07Grin {
+    0%, 100% { transform: scaleX(1) rotate(0deg); }
+    50%      { transform: scaleX(1.05) rotate(-1.5deg); }
+  }
+  @keyframes p07ArmTuck {
+    0%, 100% { transform: translateX(0px) rotate(0deg); }
+    25%      { transform: translateX(-4px) rotate(4deg); }
+    75%      { transform: translateX(3px) rotate(-3deg); }
+  }
+  @keyframes p07PhoneWobble {
+    0%, 100% { transform: rotate(-4deg) translateX(0px); }
+    50%      { transform: rotate(5deg) translateX(4px); }
+  }
+  @keyframes p07Shadow {
+    0%, 100% { transform: translateX(0px) scaleX(1); opacity: 1; }
+    25%      { transform: translateX(-5px) scaleX(0.91); opacity: 0.78; }
+    75%      { transform: translateX(4px) scaleX(0.93); opacity: 0.82; }
+  }
+
+  /* ========================================================================
+     08. PROUD OF YOU!
+     Moves: chest-puff scale pulse & cheerful bounce + wavy hem, double
+     thumbs-up cheering arms from shoulders, blinking eyes & happy mouth,
+     pendulum-swinging medal with glinting star, and synced floor shadow.
+     ======================================================================== */
+  .p08-body      { transform-origin: 50% 85%; animation: p08Puff var(--half) var(--ease) infinite -3.6s; }
+  .p08-hem       { animation-delay: -3.7s; }
+  .p08-face      { transform-origin: 50% 60%; animation: p08Puff var(--half) var(--ease) infinite -3.66s; }
+  .p08-blink     { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -0.8s; }
+  .p08-mouth     { transform-origin: 50% 30%; animation: p01Mouth var(--quarter) var(--ease) infinite -0.3s; }
+  .p08-arm-left  { transform-origin: 90% 76%; animation: p08CheerL var(--quarter) var(--ease) infinite -3.5s; }
+  .p08-arm-right { transform-origin: 10% 76%; animation: p08CheerR var(--quarter) var(--ease) infinite -3.5s; }
+  .p08-badge     { transform-origin: 50% 10%; animation: p08Medal var(--quarter) var(--ease) infinite -3.46s; }
+  .p08-star      { transform-origin: 50% 50%; animation: p08StarGlint var(--quarter) var(--ease) infinite -0.5s; }
+  .p08-shadow    { transform-origin: 50% 50%; animation: p01Shadow var(--half) var(--ease) infinite -3.6s; }
+
+  @keyframes p08Puff {
+    0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+    25%      { transform: translateY(-7px) scaleX(1.03) scaleY(1.03); }
+    50%      { transform: translateY(0px) scaleX(1) scaleY(1); }
+    75%      { transform: translateY(-7px) scaleX(1.03) scaleY(1.03); }
+  }
+  @keyframes p08CheerL {
+    0%, 100% { transform: rotate(-4deg) translateY(0px); }
+    50%      { transform: rotate(12deg) translateY(-8px); }
+  }
+  @keyframes p08CheerR {
+    0%, 100% { transform: rotate(4deg) translateY(0px); }
+    50%      { transform: rotate(-12deg) translateY(-8px); }
+  }
+  @keyframes p08Medal {
+    0%, 100% { transform: rotate(-8deg) translateY(0px); }
+    50%      { transform: rotate(8deg) translateY(-7px); }
+  }
+  @keyframes p08StarGlint {
+    0%, 100% { transform: scale(0.95); opacity: 0.85; }
+    50%      { transform: scale(1.22); opacity: 1; }
+  }
+
+  /* ========================================================================
+     09. LATE NIGHT
+     Moves: sleepy sway & slow head nod + wavy hem, drooping eyes, yawning
+     mouth opening & closing, nightcap with lagging swinging bobble, left &
+     right arms + glowing phone, pulsing face glow & breathing light cone,
+     and floor shadow.
+     ======================================================================== */
+  .p09-body      { transform-origin: 50% 90%; animation: p09Nod var(--half) var(--ease) infinite -0.8s; }
+  .p09-hem       { animation-duration: var(--half); animation-delay: -0.9s; }
+  .p09-face      { transform-origin: 50% 65%; animation: p09Nod var(--half) var(--ease) infinite -0.86s; }
+  .p09-eyes-droop { transform-origin: 50% 50%; animation: p09Eyes var(--half) var(--ease) infinite -0.86s; }
+  .p09-yawn      { transform-origin: 50% 45%; animation: p09Yawn var(--half) var(--ease) infinite -0.8s; }
+  .p09-arm-left  { transform-origin: 25% 85%; animation: p09Nod var(--half) var(--ease) infinite -0.7s; }
+  .p09-cap       { transform-origin: 60% 82%; animation: p09Cap var(--half) var(--ease) infinite -0.7s; }
+  .p09-pom       { transform-origin: 120% 20%; animation: p09Pom var(--half) var(--ease) infinite -0.65s; }
+  .p09-phone     { transform-origin: 50% 70%; animation: p09Phone var(--half) var(--ease) infinite -0.68s; }
+  .p09-arm-right { transform-origin: 50% 70%; animation: p09Phone var(--half) var(--ease) infinite -0.68s; }
+  .p09-glow      { transform-origin: 50% 50%; animation: p09Glow var(--quarter) var(--ease) infinite; }
+  .p09-cone      { transform-origin: 90% 60%; animation: p09Cone var(--half) var(--ease) infinite -0.8s; }
+  .p09-shadow    { transform-origin: 50% 50%; animation: p09Shadow var(--half) var(--ease) infinite -0.8s; }
+
+  @keyframes p09Nod {
+    0%, 100% { transform: translateY(0px) rotate(-1.5deg) scaleX(1.006) scaleY(0.994); }
+    55%      { transform: translateY(4px) rotate(3.2deg) scaleX(1.012) scaleY(0.985); }
+    80%      { transform: translateY(-4px) rotate(-1deg) scaleX(0.988) scaleY(1.02); }
+  }
+  @keyframes p09Eyes {
+    0%, 100% { transform: translateY(0px); }
+    55%      { transform: translateY(2.5px); }
+  }
+  @keyframes p09Yawn {
+    0%, 100% { transform: scaleX(0.92) scaleY(0.75); }
+    45%      { transform: scaleX(1.08) scaleY(1.22); }
+    75%      { transform: scaleX(0.96) scaleY(0.85); }
+  }
+  @keyframes p09Cap {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    55%      { transform: translateY(5px) rotate(4deg); }
+    80%      { transform: translateY(-4px) rotate(-1.5deg); }
+  }
+  @keyframes p09Pom {
+    0%, 100% { transform: rotate(-6deg); }
+    55%      { transform: rotate(9deg); }
+  }
+  @keyframes p09Phone {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-4px) rotate(-3deg); }
+  }
+  @keyframes p09Glow {
+    0%, 100% { transform: scale(0.92); opacity: 0.48; }
+    50%      { transform: scale(1.1); opacity: 0.96; }
+  }
+  @keyframes p09Cone {
+    0%, 100% { transform: scale(0.94); opacity: 0.35; }
+    50%      { transform: scale(1.06); opacity: 0.85; }
+  }
+  @keyframes p09Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 0.95; }
+    55%      { transform: scaleX(1.03); opacity: 1; }
+    80%      { transform: scaleX(0.92); opacity: 0.78; }
+  }
+
+  /* ========================================================================
+     10. STREAK ACHIEVED
+     Moves: joyful bounce + breathing body & wavy hem, squinting happy-closed
+     eyes & cheering mouth, cheering arms from shoulders, bobbing raised
+     trophy with flickering flame, staggered twinkling/rotating/drifting
+     sparkles & confetti, and shrinking floor shadow.
+     ======================================================================== */
+  .p10-body      { transform-origin: 50% 90%; animation: p10Jump var(--quarter) var(--ease) infinite -0.3s; }
+  .p10-hem       { animation-delay: -0.4s; }
+  .p10-face      { transform-origin: 50% 60%; animation: p10Jump var(--quarter) var(--ease) infinite -0.35s; }
+  .p10-squint    { transform-origin: 50% 50%; animation: p10Squint var(--quarter) var(--ease) infinite -0.3s; }
+  .p10-mouth     { transform-origin: 50% 30%; animation: p01Mouth var(--quarter) var(--ease) infinite -0.3s; }
+  .p10-arm-left  { transform-origin: 90% 76%; animation: p10CheerL var(--quarter) var(--ease) infinite -0.2s; }
+  .p10-arm-right { transform-origin: 10% 76%; animation: p10CheerR var(--quarter) var(--ease) infinite -0.2s; }
+  .p10-trophy    { transform-origin: 50% 90%; animation: p10Trophy var(--quarter) var(--ease) infinite -0.18s; }
+  .p10-flame     { transform-origin: 50% 95%; animation: p10Flame var(--eighth) var(--ease) infinite; }
+  .p10-fx        { transform-origin: 50% 50%; animation: p10Confetti var(--quarter) var(--ease) infinite; }
+  .p10-fx-1      { animation-delay: 0s; }
+  .p10-fx-2      { animation-delay: -0.35s; }
+  .p10-fx-3      { animation-delay: -0.7s; }
+  .p10-fx-4      { animation-delay: -1.0s; }
+  .p10-fx-5      { animation-delay: -1.25s; }
+  .p10-fx-6      { animation-delay: -1.5s; }
+  .p10-fx-7      { animation-delay: -1.7s; }
+  .p10-fx-8      { animation-delay: -0.5s; }
+  .p10-shadow    { transform-origin: 50% 50%; animation: p10Shadow var(--quarter) var(--ease) infinite -0.3s; }
+
+  @keyframes p10Jump {
+    0%, 100% { transform: translateY(0px) scaleX(1.015) scaleY(0.985); }
+    45%      { transform: translateY(-10px) scaleX(0.982) scaleY(1.028); }
+  }
+  @keyframes p10Squint {
+    0%, 100% { transform: scaleY(1); }
+    45%      { transform: scaleY(0.82) translateY(-1px); }
+  }
+  @keyframes p10CheerL {
+    0%, 100% { transform: rotate(-4deg) translateY(0px); }
+    45%      { transform: rotate(14deg) translateY(-11px); }
+  }
+  @keyframes p10CheerR {
+    0%, 100% { transform: rotate(4deg) translateY(0px); }
+    45%      { transform: rotate(-10deg) translateY(-11px); }
+  }
+  @keyframes p10Trophy {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    45%      { transform: translateY(-12px) rotate(4deg); }
+  }
+  @keyframes p10Flame {
+    0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.95; }
+    50%      { transform: scaleX(0.9) scaleY(1.12); opacity: 1; }
+  }
+  @keyframes p10Confetti {
+    0%, 100% { transform: translateY(0px) rotate(0deg) scale(0.88); opacity: 0.45; }
+    50%      { transform: translateY(-8px) rotate(22deg) scale(1.12); opacity: 1; }
+  }
+  @keyframes p10Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    45%      { transform: scaleX(0.82); opacity: 0.56; }
+  }
+
+  /* ========================================================================
+     11. BATTERY DEAD
+     Moves: slow droop & sigh sinking/rising body + wavy hem, sad eyes with
+     slow blink & frown, drooping back arm & swaying free front arm, tilted
+     phone with softly blinking red low-battery bar, and synced floor shadow.
+     ======================================================================== */
+  .p11-body      { transform-origin: 50% 94%; animation: p11Sigh var(--half) var(--ease) infinite -1.8s; }
+  .p11-hem       { animation-duration: var(--half); animation-delay: -1.9s; }
+  .p11-face      { transform-origin: 50% 65%; animation: p11Sigh var(--half) var(--ease) infinite -1.86s; }
+  .p11-blink     { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -4.2s; }
+  .p11-frown     { transform-origin: 50% 50%; animation: p05Mouth var(--half) var(--ease) infinite -1.8s; }
+  .p11-arm-left  { transform-origin: 90% 40%; animation: p11Sigh var(--half) var(--ease) infinite -1.7s; }
+  .p11-arm-right { transform-origin: 35% 10%; animation: p11ArmSway var(--half) var(--ease) infinite -1.66s; }
+  .p11-phone     { transform-origin: 70% 65%; animation: p11Phone var(--half) var(--ease) infinite -1.68s; }
+  .p11-bat-blink { animation: p11BatBlink var(--fifth) var(--ease) infinite; }
+  .p11-shadow    { transform-origin: 50% 50%; animation: p11Shadow var(--half) var(--ease) infinite -1.8s; }
+
+  @keyframes p11Sigh {
+    0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+    50%      { transform: translateY(6px) scaleX(1.016) scaleY(0.978); }
+  }
+  @keyframes p11ArmSway {
+    0%, 100% { transform: rotate(-4deg) translateY(0px); }
+    50%      { transform: rotate(5deg) translateY(5px); }
+  }
+  @keyframes p11Phone {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(6px) rotate(-4deg); }
+  }
+  @keyframes p11BatBlink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.16; }
+  }
+  @keyframes p11Shadow {
+    0%, 100% { transform: scaleX(0.96); opacity: 0.86; }
+    50%      { transform: scaleX(1.04); opacity: 1; }
+  }
+
+  /* ========================================================================
+     12. ZEN / UNPLUGGED
+     Moves: meditative hover & slow breathing body, calm smile, subtle mudra
+     hand drift, soft pulsing aura behind body, gently pulsing green checkmark
+     on grounded tablet, and shrinking/fading floor shadow.
+     ======================================================================== */
+  .p12-aura    { transform-origin: 50% 50%; animation: p12Aura var(--half) var(--ease) infinite -2.2s; }
+  .p12-body    { transform-origin: 50% 75%; animation: p12Float var(--half) var(--ease) infinite -2.2s; }
+  .p12-face    { transform-origin: 50% 60%; animation: p12Float var(--half) var(--ease) infinite -2.25s; }
+  .p12-smile   { transform-origin: 50% 50%; animation: p04Smile var(--half) var(--ease) infinite -2.2s; }
+  .p12-mudra-l { transform-origin: 50% 50%; animation: p12Mudra var(--half) var(--ease) infinite -2.08s; }
+  .p12-mudra-r { transform-origin: 50% 50%; animation: p12Mudra var(--half) var(--ease) infinite -2.08s; }
+  .p12-check   { transform-origin: 50% 50%; animation: p12Check var(--quarter) var(--ease) infinite; }
+  .p12-shadow  { transform-origin: 50% 50%; animation: p12Shadow var(--half) var(--ease) infinite -2.2s; }
+
+  @keyframes p12Float {
+    0%, 100% { transform: translateY(0px) scaleX(1.006) scaleY(0.994); }
+    50%      { transform: translateY(-11px) scaleX(0.986) scaleY(1.022); }
+  }
+  @keyframes p12Aura {
+    0%, 100% { transform: scale(0.92); opacity: 0.45; }
+    50%      { transform: scale(1.08); opacity: 0.95; }
+  }
+  @keyframes p12Mudra {
+    0%, 100% { transform: translateY(1px); }
+    50%      { transform: translateY(-2px); }
+  }
+  @keyframes p12Check {
+    0%, 100% { transform: scale(1); opacity: 0.78; }
+    50%      { transform: scale(1.16); opacity: 1; }
+  }
+  @keyframes p12Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50%      { transform: scaleX(0.78); opacity: 0.5; }
+  }
+
+  /* ========================================================================
+     13. FLYING AWAY
+     Moves: zooming diagonal drift (translate + rotate) on body & face,
+     wiggling tail, flapping extended arm from shoulder, blinking excited
+     eyes & bright mouth, staggered sliding/fading speed lines, and shadow.
+     ======================================================================== */
+  .p13-body        { transform-origin: 50% 50%; animation: p13Swoop var(--quarter) var(--ease) infinite -0.6s; }
+  .p13-face        { transform-origin: 50% 50%; animation: p13Swoop var(--quarter) var(--ease) infinite -0.65s; }
+  .p13-tail-wiggle { transform-origin: 50% 25%; animation: p13Tail var(--fifth) var(--ease) infinite; }
+  .p13-arm-flap    { transform-origin: 10% 60%; animation: p13Flap var(--eighth) var(--ease) infinite -0.1s; }
+  .p13-blink       { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -7.0s; }
+  .p13-mouth       { transform-origin: 50% 40%; animation: p01Mouth var(--quarter) var(--ease) infinite; }
+  .p13-speed       { animation: p13Speed var(--fifth) var(--ease) infinite; }
+  .p13-speed-1     { animation-delay: 0s; }
+  .p13-speed-2     { animation-delay: -0.25s; }
+  .p13-speed-3     { animation-delay: -0.5s; }
+  .p13-speed-4     { animation-delay: -0.75s; }
+  .p13-speed-5     { animation-delay: -1.0s; }
+  .p13-speed-6     { animation-delay: -1.25s; }
+  .p13-shadow      { transform-origin: 50% 50%; animation: p13Shadow var(--quarter) var(--ease) infinite -0.6s; }
+
+  @keyframes p13Swoop {
+    0%, 100% { transform: translate(0px, 0px) rotate(0deg) scaleX(1) scaleY(1); }
+    50%      { transform: translate(8px, -10px) rotate(-3deg) scaleX(0.985) scaleY(1.022); }
+  }
+  @keyframes p13Tail {
+    0%, 100% { transform: skewX(-2deg); }
+    50%      { transform: skewX(2.2deg); }
+  }
+  @keyframes p13Flap {
+    0%, 100% { transform: rotate(-10deg); }
+    50%      { transform: rotate(12deg); }
+  }
+  @keyframes p13Speed {
+    0%, 100% { transform: translateX(6px); opacity: 0.25; }
+    50%      { transform: translateX(-12px); opacity: 0.95; }
+  }
+  @keyframes p13Shadow {
+    0%, 100% { transform: translateX(0px) scaleX(1); opacity: 1; }
+    50%      { transform: translateX(7px) scaleX(0.84); opacity: 0.56; }
+  }
+
+  /* ========================================================================
+     14. DETECTIVE
+     Moves: curious lean-in bob & breathing body + wavy hem, sweeping
+     magnifying glass arc with travelling lens glint, scaling eye behind lens
+     + blink & shifting suspicious squint, arm & tilting chart phone, and
+     synced floor shadow.
+     ======================================================================== */
+  .p14-body       { transform-origin: 50% 90%; animation: p14Lean var(--half) var(--ease) infinite -1.4s; }
+  .p14-hem        { animation-delay: -1.5s; }
+  .p14-face       { transform-origin: 50% 60%; animation: p14Lean var(--half) var(--ease) infinite -1.46s; }
+  .p14-blink      { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -1.8s; }
+  .p14-eye-mag    { transform-origin: 50% 50%; animation: p14EyeScale var(--half) var(--ease) infinite -1.3s; }
+  .p14-squint     { transform-origin: 50% 50%; animation: p14Squint var(--half) var(--ease) infinite -1.3s; }
+  .p14-magnifier  { transform-origin: 22% 88%; animation: p14MagArc var(--half) var(--ease) infinite -1.28s; }
+  .p14-lens-glint { transform-origin: 50% 50%; animation: p14Glint var(--half) var(--ease) infinite -1.28s; }
+  .p14-arm        { transform-origin: 15% 40%; animation: p14PhoneTilt var(--half) var(--ease) infinite -1.28s; }
+  .p14-phone      { transform-origin: 50% 85%; animation: p14PhoneTilt var(--half) var(--ease) infinite -1.26s; }
+  .p14-shadow     { transform-origin: 50% 50%; animation: p14Shadow var(--half) var(--ease) infinite -1.4s; }
+
+  @keyframes p14Lean {
+    0%, 100% { transform: translate(0px, 0px) rotate(-1deg) scaleX(1.006) scaleY(0.994); }
+    50%      { transform: translate(5px, -5px) rotate(2.2deg) scaleX(0.986) scaleY(1.02); }
+  }
+  @keyframes p14EyeScale {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.14); }
+  }
+  @keyframes p14Squint {
+    0%, 100% { transform: translateX(-2px); }
+    50%      { transform: translateX(3px); }
+  }
+  @keyframes p14MagArc {
+    0%, 100% { transform: translate(-5px, -3px) rotate(-7deg); }
+    50%      { transform: translate(6px, 4px) rotate(6deg); }
+  }
+  @keyframes p14Glint {
+    0%, 100% { transform: translate(-4px, 3px); opacity: 0.45; }
+    50%      { transform: translate(5px, -3px); opacity: 0.95; }
+  }
+  @keyframes p14PhoneTilt {
+    0%, 100% { transform: rotate(-3deg) translateY(0px); }
+    50%      { transform: rotate(4deg) translateY(-4px); }
+  }
+  @keyframes p14Shadow {
+    0%, 100% { transform: translateX(0px) scaleX(1); opacity: 1; }
+    50%      { transform: translateX(4px) scaleX(0.91); opacity: 0.76; }
+  }
+
+  /* ========================================================================
+     15. SHY / THANK YOU
+     Moves: bashful head-tilting sway + breathing body & wavy hem, fidgeting
+     chest hands, blinking eyes & pulsing blush cheeks, 3 staggered rising,
+     scaling & fading orange hearts, and synced floor shadow.
+     ======================================================================== */
+  .p15-body    { transform-origin: 50% 90%; animation: p15Shy var(--half) var(--ease) infinite -2.8s; }
+  .p15-hem     { animation-delay: -2.9s; }
+  .p15-face    { transform-origin: 50% 65%; animation: p15Shy var(--half) var(--ease) infinite -2.86s; }
+  .p15-blink   { transform-origin: 50% 50%; animation: eyeBlink var(--loop) var(--ease) infinite -5.6s; }
+  .p15-blush   { transform-origin: 50% 50%; animation: p15Blush var(--quarter) var(--ease) infinite; }
+  .p15-hand-l  { transform-origin: 50% 85%; animation: p15FidgetL var(--quarter) var(--ease) infinite -2.7s; }
+  .p15-hand-r  { transform-origin: 50% 85%; animation: p15FidgetR var(--quarter) var(--ease) infinite -2.7s; }
+  .p15-heart   { transform-origin: 50% 50%; animation: p15Heart var(--half) var(--ease) infinite; }
+  .p15-heart-1 { animation-delay: 0s; }
+  .p15-heart-2 { animation-delay: -1.33s; }
+  .p15-heart-3 { animation-delay: -2.66s; }
+  .p15-shadow  { transform-origin: 50% 50%; animation: p15Shadow var(--half) var(--ease) infinite -2.8s; }
+
+  @keyframes p15Shy {
+    0%, 100% { transform: translateY(0px) rotate(-2.5deg) scaleX(1.006) scaleY(0.994); }
+    50%      { transform: translateY(-5px) rotate(2.5deg) scaleX(0.986) scaleY(1.022); }
+  }
+  @keyframes p15Blush {
+    0%, 100% { transform: scale(0.96); opacity: 0.72; }
+    50%      { transform: scale(1.1); opacity: 1; }
+  }
+  @keyframes p15FidgetL {
+    0%, 100% { transform: rotate(-4deg) translateY(0px); }
+    50%      { transform: rotate(5deg) translateY(-4px); }
+  }
+  @keyframes p15FidgetR {
+    0%, 100% { transform: rotate(4deg) translateY(-4px); }
+    50%      { transform: rotate(-5deg) translateY(0px); }
+  }
+  @keyframes p15Heart {
+    0%   { transform: translateY(8px) scale(0.75); opacity: 0; }
+    25%  { transform: translateY(0px) scale(1.04); opacity: 1; }
+    80%  { transform: translateY(-14px) scale(1.08); opacity: 0.85; }
+    100% { transform: translateY(-20px) scale(0.8); opacity: 0; }
+  }
+  @keyframes p15Shadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50%      { transform: scaleX(0.91); opacity: 0.76; }
+  }
+
+  /* ========================================================================
+     16. OFFLINE / ASLEEP
+     Moves: slow deep breathing rise & fall on curled body, arm & face from
+     base, softly compressing pillow synced to breath, sequential floating,
+     growing & fading Zs, very faint tablet screen pulse, and ground shadow.
+     ======================================================================== */
+  .p16-body         { transform-origin: 50% 95%; animation: p16Sleep var(--half) var(--ease) infinite -3.2s; }
+  .p16-arm          { transform-origin: 30% 60%; animation: p16Arm var(--half) var(--ease) infinite -3.1s; }
+  .p16-face         { transform-origin: 50% 80%; animation: p16Face var(--half) var(--ease) infinite -3.16s; }
+  .p16-pillow       { transform-origin: 50% 80%; animation: p16Pillow var(--half) var(--ease) infinite -3.2s; }
+  .p16-z-1          { transform-origin: 50% 50%; animation: p16ZFloat var(--half) var(--ease) infinite 0s; }
+  .p16-z-2          { transform-origin: 50% 50%; animation: p16ZFloat var(--half) var(--ease) infinite -2.0s; }
+  .p16-screen-pulse { animation: p16Screen var(--half) var(--ease) infinite -1.0s; }
+  .p16-shadow       { transform-origin: 50% 50%; animation: p16Shadow var(--half) var(--ease) infinite -3.2s; }
+
+  @keyframes p16Sleep {
+    0%, 100% { transform: scaleX(1.012) scaleY(0.985); }
+    50%      { transform: scaleX(0.988) scaleY(1.035); }
+  }
+  @keyframes p16Arm {
+    0%, 100% { transform: translateY(1px); }
+    50%      { transform: translateY(-2px); }
+  }
+  @keyframes p16Face {
+    0%, 100% { transform: translateY(1.5px); }
+    50%      { transform: translateY(-2.5px); }
+  }
+  @keyframes p16Pillow {
+    0%, 100% { transform: scaleX(1.02) scaleY(0.96); }
+    50%      { transform: scaleX(0.99) scaleY(1.015); }
+  }
+  @keyframes p16ZFloat {
+    0%   { transform: translate(-2px, 6px) scale(0.72); opacity: 0; }
+    25%  { transform: translate(2px, 0px) scale(0.96); opacity: 0.95; }
+    80%  { transform: translate(10px, -14px) scale(1.14); opacity: 0.7; }
+    100% { transform: translate(14px, -20px) scale(1.18); opacity: 0; }
+  }
+  @keyframes p16Screen {
+    0%, 100% { opacity: 0.85; }
+    50%      { opacity: 1; }
+  }
+  @keyframes p16Shadow {
+    0%, 100% { transform: scaleX(1.02); opacity: 1; }
+    50%      { transform: scaleX(0.97); opacity: 0.86; }
+  }
+
+  /* ========================================================================
+     ACCESSIBILITY: REDUCED MOTION
+     ======================================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    [class*="p0"], [class*="p1"], .hem-wobble, .eye-blink, .eye-blink-inline {
+      animation: none !important;
+    }
+  }

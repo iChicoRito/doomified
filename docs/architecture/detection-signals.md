@@ -64,6 +64,7 @@ Observed accessibility, scroll, and usage signals captured from physical hardwar
 - **Missing / noisy signals (`Confidence::Uncertain` risks):**
   - Background/nested `RecyclerView` (`android:id/list`) emits `VIEW_SCROLLED` (`dY=0`, `idx=0->6/7`, `0->6/24`) while `clips_tab` is selected; count only `clips_viewer_view_pager` transitions.
   - On one swipe during tab transition, `selected` lagged behind by one event (`feed_tab` reported while `clips_viewer_view_pager` emitted `VIEW_SCROLLED`). Prefer `sourceViewId == clips_viewer_view_pager` plus `clips_*` hierarchy presence.
+- **`458.0.0.58.163` change (rule `instagram-v2`):** the Reels tree now always contains `direct_quick_snap_consumption_preview`, so it is a DM signal only when `clips_tab` is not selected and the source is not `clips_viewer_view_pager`. Pager signals are unchanged (`fromIndex == toIndex`, about `1400–1650 px` + `700–1000 px` per swipe). Reels opened from Home also show `row_feed_profile_header`.
 
 ---
 

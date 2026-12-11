@@ -14,6 +14,8 @@ pub const KEY_TRACKING_ENABLED: &str = "tracking_enabled";
 pub const KEY_THEME_PREFERENCE: &str = "theme_preference";
 pub const KEY_USER_NAME: &str = "user_name";
 pub const KEY_ONBOARDING_COMPLETED: &str = "onboarding_completed";
+/// Local day (`YYYY-MM-DD`) the daily streak page was last shown.
+pub const KEY_STREAK_CELEBRATED_DAY: &str = "streak_celebrated_day";
 pub const DEFAULT_USER_NAME: &str = "Scroller";
 pub const MAX_USER_NAME_LEN: usize = 64;
 
@@ -241,6 +243,30 @@ pub fn save_onboarding_completed(conn: &Connection, completed: bool) -> Result<(
     Ok(())
 }
 
+pub fn load_streak_celebrated_day(conn: &Connection) -> Result<Option<String>, DbError> {
+    get_setting_string(conn, KEY_STREAK_CELEBRATED_DAY)
+}
+
+/// Saves the local day the streak page was shown. Only `YYYY-MM-DD` is accepted.
+pub fn save_streak_celebrated_day(conn: &Connection, day: &str) -> Result<(), DbError> {
+    let valid = day.len() == 10
+        && day.char_indices().all(|(i, c)| match i {
+            4 | 7 => c == '-',
+            _ => c.is_ascii_digit(),
+        });
+    if !valid {
+        return Err(DbError::Validation(format!(
+            "Invalid streak_celebrated_day '{day}' (expected YYYY-MM-DD)"
+        )));
+    }
+    conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?1, ?2)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![KEY_STREAK_CELEBRATED_DAY, day],
+    )?;
+    Ok(())
+}
+
 pub fn set_app_tracking_enabled(
     conn: &Connection,
     package_name: &str,
@@ -344,5 +370,24 @@ mod tests {
         let settings = db.with_conn(|conn| load_settings(conn)).unwrap();
         assert_eq!(settings.user_name, clamped);
         assert!(settings.onboarding_completed);
+    }
+
+    #[test]
+    fn saves_streak_celebrated_day_and_rejects_bad_format() {
+        let db = Database::open_in_memory().unwrap();
+        assert_eq!(db.with_conn(|conn| load_streak_celebrated_day(conn)).unwrap(), None);
+
+        db.with_conn(|conn| save_streak_celebrated_day(conn, "2026-12-12"))
+            .unwrap();
+        db.with_conn(|conn| save_streak_celebrated_day(conn, "2026-12-13"))
+            .unwrap();
+        assert_eq!(
+            db.with_conn(|conn| load_streak_celebrated_day(conn)).unwrap(),
+            Some("2026-12-13".to_string())
+        );
+
+        for bad in ["", "2026-1-13", "2026/12/13", "abcd-ef-gh", "2026-12-130"] {
+            assert!(db.with_conn(|conn| save_streak_celebrated_day(conn, bad)).is_err());
+        }
     }
 }

@@ -227,6 +227,32 @@ fn instagram_detector_separates_reels_from_stories_trap_dms_feed_search_profile_
     assert_eq!(detected.surface, DetectedSurface::ShortVideoFeed);
     assert_eq!(detected.confidence, Confidence::High);
 
+    // 1b. Instagram 458.0.0.58.163 keeps the DM quick-snap preview in the Reels tree.
+    let mut reels_458 = reels.clone();
+    reels_458
+        .visible_view_ids
+        .push("com.instagram.android:id/direct_quick_snap_consumption_preview".to_string());
+    assert_eq!(
+        detect_feed(&reels_458, None).surface,
+        DetectedSurface::ShortVideoFeed
+    );
+    let mut reels_458_content = reels_458.clone();
+    reels_458_content.event_type = EventType::WindowContentChanged;
+    reels_458_content.source_view_id = None;
+    assert_eq!(
+        detect_feed(&reels_458_content, None).surface,
+        DetectedSurface::ShortVideoFeed
+    );
+
+    // Quick-snap preview outside Reels is still DMs.
+    let mut quick_snap = base_event("com.instagram.android", EventType::WindowContentChanged);
+    quick_snap.visible_view_ids =
+        vec!["com.instagram.android:id/direct_quick_snap_consumption_preview".to_string()];
+    assert_eq!(
+        detect_feed(&quick_snap, Some(AppId::Instagram)).surface,
+        DetectedSurface::NonFeed(ExclusionReason::DirectMessages)
+    );
+
     // 2. Stories naming trap (reel_viewer_root MUST be excluded as Stories!)
     let mut stories = base_event("com.instagram.android", EventType::WindowContentChanged);
     stories.visible_view_ids = vec![

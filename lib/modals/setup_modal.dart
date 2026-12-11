@@ -11,7 +11,7 @@ class SetupModal extends ConsumerWidget {
   static Future<void> show(BuildContext context) {
     return DuoModal.show<void>(
       context,
-      title: 'Local-Only Setup',
+      title: 'Setup',
       child: const SetupModal(),
     );
   }
@@ -26,12 +26,6 @@ class SetupModal extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DuoAlert(
-          variant: DuoAlertVariant.info,
-          message:
-              'All tracking stays 100% on-device. No internet permission, no accounts, and no text or video content is ever stored.',
-        ),
-        const SizedBox(height: DuoSpacing.s3),
         _SetupPermissionCard(
           title: 'Usage Access',
           subtitle: perms.usageAccessGranted

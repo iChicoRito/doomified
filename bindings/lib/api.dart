@@ -94,6 +94,14 @@ Future<String> setUserName({required String name}) =>
 Future<void> setOnboardingCompleted({required bool completed}) =>
     RustLib.instance.api.crateApiSetOnboardingCompleted(completed: completed);
 
+/// Returns the local day (`YYYY-MM-DD`) the daily streak page was last shown.
+Future<String?> getStreakCelebratedDay() =>
+    RustLib.instance.api.crateApiGetStreakCelebratedDay();
+
+/// Records the local day (`YYYY-MM-DD`) the daily streak page was shown.
+Future<void> setStreakCelebratedDay({required String day}) =>
+    RustLib.instance.api.crateApiSetStreakCelebratedDay(day: day);
+
 /// Exports the local SQLite database as a versioned JSON backup string.
 Future<String> exportBackupJson() =>
     RustLib.instance.api.crateApiExportBackupJson();

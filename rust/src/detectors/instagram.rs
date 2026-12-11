@@ -3,9 +3,9 @@ use crate::detectors::{
 };
 use crate::events::{Confidence, EventType, NormalizedEvent};
 
-pub const RULE_VERSION: &str = "instagram-v1";
+pub const RULE_VERSION: &str = "instagram-v2";
 
-/// Versioned Instagram Reels detector calibrated on com.instagram.android 457.0.0.55.73.
+/// Versioned Instagram Reels detector calibrated on com.instagram.android 457.0.0.55.73 and 458.0.0.58.163.
 pub fn detect(event: &NormalizedEvent) -> FeedDetection {
     // 1. Critical exclusion: Instagram internally names Stories `reel_viewer_*`, NOT Reels (`clips_*`).
     if has_view_id_suffix(event, "reel_viewer_root")
@@ -19,8 +19,15 @@ pub fn detect(event: &NormalizedEvent) -> FeedDetection {
         };
     }
 
+    let is_clips_pager_source = event
+        .source_view_id
+        .as_deref()
+        .is_some_and(|id| id.ends_with(":id/clips_viewer_view_pager"));
+    let in_reels = is_clips_pager_source || is_selected_view_id_suffix(event, "clips_tab");
+
+    // Instagram 458+ keeps the quick-snap preview in the Reels tree, so only trust it outside Reels.
     if is_selected_view_id_suffix(event, "direct_tab")
-        || has_view_id_suffix(event, "direct_quick_snap_consumption_preview")
+        || (has_view_id_suffix(event, "direct_quick_snap_consumption_preview") && !in_reels)
     {
         return FeedDetection {
             surface: DetectedSurface::NonFeed(ExclusionReason::DirectMessages),
@@ -49,11 +56,6 @@ pub fn detect(event: &NormalizedEvent) -> FeedDetection {
             rule_version: RULE_VERSION,
         };
     }
-
-    let is_clips_pager_source = event
-        .source_view_id
-        .as_deref()
-        .is_some_and(|id| id.ends_with(":id/clips_viewer_view_pager"));
 
     // Comments sheet inside Reels scrolls `android:id/list` with non-zero vertical delta.
     if event.event_type == EventType::ViewScrolled

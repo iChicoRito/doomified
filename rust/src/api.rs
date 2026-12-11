@@ -10,8 +10,9 @@ use crate::database::backup::{
     import_backup_from_file as db_import_backup_from_file,
 };
 use crate::database::seed::{
-    load_settings, save_onboarding_completed, save_theme_preference, save_thresholds,
-    save_tracking_enabled, save_user_name, set_app_tracking_enabled as db_set_app_tracking_enabled,
+    load_settings, load_streak_celebrated_day, save_onboarding_completed,
+    save_streak_celebrated_day, save_theme_preference, save_thresholds, save_tracking_enabled,
+    save_user_name, set_app_tracking_enabled as db_set_app_tracking_enabled,
 };
 use crate::database::session_store::load_recent_sessions;
 use crate::database::Database;
@@ -469,6 +470,30 @@ pub fn set_onboarding_completed(completed: bool) -> Result<(), String> {
         guard.database().ok_or_else(|| "Database is not initialized".to_string())?
     };
     db.with_conn(|conn| save_onboarding_completed(conn, completed))
+        .map_err(|e| e.to_string())
+}
+
+/// Returns the local day (`YYYY-MM-DD`) the daily streak page was last shown.
+pub fn get_streak_celebrated_day() -> Result<Option<String>, String> {
+    let db = {
+        let guard = global_engine()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        guard.database().ok_or_else(|| "Database is not initialized".to_string())?
+    };
+    db.with_conn(|conn| load_streak_celebrated_day(conn))
+        .map_err(|e| e.to_string())
+}
+
+/// Records the local day (`YYYY-MM-DD`) the daily streak page was shown.
+pub fn set_streak_celebrated_day(day: String) -> Result<(), String> {
+    let db = {
+        let guard = global_engine()
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        guard.database().ok_or_else(|| "Database is not initialized".to_string())?
+    };
+    db.with_conn(|conn| save_streak_celebrated_day(conn, &day))
         .map_err(|e| e.to_string())
 }
 

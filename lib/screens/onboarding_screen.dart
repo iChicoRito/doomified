@@ -139,7 +139,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     userName: _chosenName,
                     usageGranted: perms.usageAccessGranted,
                     accessibilityGranted:
-                        perms.accessibilityEnabled && perms.accessibilityConnected,
+                        perms.accessibilityEnabled &&
+                        perms.accessibilityConnected,
                     restrictedSettingsHint: perms.restrictedSettingsHint,
                     isReady: perms.isReady,
                     isSaving: _isSaving,
@@ -175,7 +176,10 @@ class _StepOneWelcome extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: DuoSpacing.s4),
-                  const DoomifiedMascot(pose: DoomifiedPose.welcome),
+                  const DoomifiedAnimatedMascot(
+                    pose: DoomifiedPose.welcome,
+                    size: 240,
+                  ),
                   const SizedBox(height: DuoSpacing.s6),
                   Text(
                     'Track the scroll. No judgment.',
@@ -189,19 +193,13 @@ class _StepOneWelcome extends StatelessWidget {
                   ),
                   const SizedBox(height: DuoSpacing.s3),
                   Text(
-                    'See your real time on TikTok, Instagram Reels, and Facebook Reels. No app blocks—just honest numbers.',
+                    'See your real time on TikTok, Instagram Reels, and Facebook Reels. No app blocks, just honest numbers.',
                     textAlign: TextAlign.center,
                     style: DuoTypography.body.copyWith(
                       fontSize: 16,
                       height: 1.45,
                       color: colors.textSecondary,
                     ),
-                  ),
-                  const SizedBox(height: DuoSpacing.s5),
-                  const DuoChip(
-                    label: '100% Private • Works Offline • No Account Needed',
-                    variant: DuoChipVariant.info,
-                    icon: LucideIcons.shieldCheck,
                   ),
                 ],
               ),
@@ -249,10 +247,13 @@ class _StepTwoName extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: DuoSpacing.s4),
-                  const DoomifiedMascot(pose: DoomifiedPose.proud),
+                  const DoomifiedAnimatedMascot(
+                    pose: DoomifiedPose.flying,
+                    size: 240,
+                  ),
                   const SizedBox(height: DuoSpacing.s5),
                   Text(
-                    'First things first—what should we call you?',
+                    'First things first, what should we call you?',
                     textAlign: TextAlign.center,
                     style: DuoTypography.display.copyWith(
                       fontSize: 34,
@@ -289,8 +290,9 @@ class _StepTwoName extends StatelessWidget {
           const SizedBox(height: DuoSpacing.s4),
           DuoButton(
             label: 'Continue',
-            variant:
-                hasName ? DuoButtonVariant.primary : DuoButtonVariant.disabled,
+            variant: hasName
+                ? DuoButtonVariant.primary
+                : DuoButtonVariant.disabled,
             size: DuoButtonSize.lg,
             expand: true,
             onPressed: hasName ? onContinue : null,
@@ -355,9 +357,9 @@ class _StepThreePermissions extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Center(
-                    child: DoomifiedMascot(
+                    child: DoomifiedAnimatedMascot(
                       pose: DoomifiedPose.detective,
-                      size: 130,
+                      size: 240,
                     ),
                   ),
                   const SizedBox(height: DuoSpacing.s4),
@@ -422,8 +424,9 @@ class _StepThreePermissions extends StatelessWidget {
           const SizedBox(height: DuoSpacing.s4),
           DuoButton(
             label: 'Start Tracking',
-            variant:
-                isReady ? DuoButtonVariant.primary : DuoButtonVariant.disabled,
+            variant: isReady
+                ? DuoButtonVariant.primary
+                : DuoButtonVariant.disabled,
             size: DuoButtonSize.lg,
             expand: true,
             isLoading: isSaving,

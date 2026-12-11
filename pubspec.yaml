@@ -21,6 +21,7 @@ dependencies:
   flutter_rust_bridge: 2.13.0
   flutter_svg: ^2.3.4
   package_info_plus: ^10.2.2
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:

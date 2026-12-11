@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doomscroll Tracker Mascot — Animated SVG Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f4;
+      color: #0f351e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 16px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    body.dark {
+      background: #141a16;
+      color: #e6f4ea;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+    button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #2e6e3e;
+      background: #ffffff;
+      color: #0f351e;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.dark button {
+      background: #1e2922;
+      color: #e6f4ea;
+      border-color: #4ea85c;
+    }
+    .stage {
+      width: min(92vw, 960px);
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    object {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="toggle-theme" type="button">Toggle Dark Backdrop</button>
+    <button id="toggle-anim" type="button">Pause Animations</button>
+    <a href="../svg/doomscroll-tracker-mascot-animated-8s-v2.svg" target="_blank">
+      <button type="button">Open Raw SVG</button>
+    </a>
+  </div>
+
+  <div class="stage">
+    <object id="mascot-svg" type="image/svg+xml" data="../svg/doomscroll-tracker-mascot-animated-8s-v2.svg">
+      Your browser does not support embedded SVG objects.
+    </object>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById("toggle-theme");
+    const animBtn = document.getElementById("toggle-anim");
+    const obj = document.getElementById("mascot-svg");
+    let paused = false;
+
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+    });
+
+    animBtn.addEventListener("click", () => {
+      const svgDoc = obj.contentDocument;
+      if (!svgDoc) return;
+      paused = !paused;
+      const nodes = svgDoc.querySelectorAll('[class*="p0"], [class*="p1"], .hem-wobble, .eye-blink, .eye-blink-inline');
+      nodes.forEach((el) => {
+        el.style.animationPlayState = paused ? "paused" : "running";
+      });
+      animBtn.textContent = paused ? "Resume Animations" : "Pause Animations";
+    });
+  </script>
+</body>
+</html>

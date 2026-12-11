@@ -7,7 +7,7 @@ Doomified is a local-only Android application that tracks short-form video scrol
 | Part | Folder | Job |
 |---|---|---|
 | Mobile UI | `lib/` | Native Flutter + Dart dashboard, custom light/dark design system (`lib/design_system/`), Riverpod state (`lib/providers/`), `fl_chart`, `flutter_animate`, `lucide_icons`. No WebView. |
-| Native Android | `android/` | Kotlin `DoomscrollAccessibilityService`, `EventSanitizer`, `UsageStatsHelper`, `PermissionChecker`, `AppLauncher`, and off-main-thread `RustEventDispatcher`. |
+| Native Android | `android/` | Kotlin `DoomscrollAccessibilityService`, `EventSanitizer`, `UsageStatsHelper`, `PermissionChecker`, `AppLauncher`, off-main-thread `RustEventDispatcher`, and `TrackingNotification` (silent ongoing "Doomified is running" status, updated from Rust snapshots; needs `POST_NOTIFICATIONS` on Android 13+). |
 | Core & Storage | `rust/` | Rust `doomscroll_core` crate: feed detectors, scroll-transition deduplication, session state machine, rule-based classifier, analytics, Reality Check, backup/restore, confirmed reset, and single-writer SQLite via Rusqlite (WAL). |
 | Interop bindings | `bindings/` | Generated `flutter_rust_bridge` (`bindings/lib/`) and UniFFI (`bindings/kotlin/`) bindings. |
 | Docs & plans | `docs/` | Source design specs (`docs/source/`), 6-phase plan (`docs/implementation-plan/doomscroll-tracker/`), and project docs. |

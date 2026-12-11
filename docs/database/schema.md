@@ -74,6 +74,8 @@ User-configurable preferences and thresholds (key/value strings).
   - `theme_preference` = `system` (`system` | `light` | `dark`)
   - `user_name` = `Scroller`
   - `onboarding_completed` = `false`
+- Keys written later (not seeded):
+  - `streak_celebrated_day` = local day `YYYY-MM-DD` the daily streak page was last shown (`get_streak_celebrated_day` / `set_streak_celebrated_day`). Backup import keeps it as-is.
 
 ## Indexes
 

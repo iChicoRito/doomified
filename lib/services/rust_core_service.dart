@@ -26,6 +26,8 @@ abstract class RustCoreService {
   Future<void> setThemePreference(String theme);
   Future<String> setUserName(String name);
   Future<void> setOnboardingCompleted(bool completed);
+  Future<String?> getStreakCelebratedDay();
+  Future<void> setStreakCelebratedDay(String day);
   Future<int> exportBackupToFile(String path);
   Future<frb.BackupImportResultDto> importBackupFromFile(
     String path,
@@ -136,6 +138,13 @@ class FrbRustCoreService implements RustCoreService {
   @override
   Future<void> setOnboardingCompleted(bool completed) =>
       frb.setOnboardingCompleted(completed: completed);
+
+  @override
+  Future<String?> getStreakCelebratedDay() => frb.getStreakCelebratedDay();
+
+  @override
+  Future<void> setStreakCelebratedDay(String day) =>
+      frb.setStreakCelebratedDay(day: day);
 
   @override
   Future<int> exportBackupToFile(String path) =>

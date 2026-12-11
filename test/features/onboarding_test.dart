@@ -44,14 +44,14 @@ void main() {
     expect(find.text('Track the scroll. No judgment.'), findsOneWidget);
     expect(
       find.text('100% Private • Works Offline • No Account Needed'),
-      findsOneWidget,
+      findsNothing,
     );
     await tester.tap(find.text('LET’S GO'));
     await tester.pumpAndSettle();
 
     // Screen 2: Name Input
     expect(
-      find.text('First things first—what should we call you?'),
+      find.text('First things first, what should we call you?'),
       findsOneWidget,
     );
     final continueFinder = find.widgetWithText(DuoButton, 'CONTINUE');

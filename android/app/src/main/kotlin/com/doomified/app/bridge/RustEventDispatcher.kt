@@ -36,16 +36,23 @@ class RustEventDispatcher(
     private val wallClockMs: () -> Long = { System.currentTimeMillis() },
     private val snapshotSink: ((KotlinTrackingSnapshot) -> Unit)? = null,
 ) {
-    constructor(context: Context, usageStatsHelper: UsageStatsHelper) : this(
+    constructor(
+        context: Context,
+        usageStatsHelper: UsageStatsHelper,
+        onSnapshot: ((KotlinTrackingSnapshot) -> Unit)? = null,
+    ) : this(
         capacity = DEFAULT_QUEUE_CAPACITY,
         foregroundProbe = { usageStatsHelper.currentForegroundPackage(System.currentTimeMillis()) },
         elapsedClockMs = { SystemClock.elapsedRealtime() },
         wallClockMs = { System.currentTimeMillis() },
-        snapshotSink = if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            createDebugSnapshotSink(context)
-        } else {
-            null
-        },
+        snapshotSink = combineSinks(
+            if ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                createDebugSnapshotSink(context)
+            } else {
+                null
+            },
+            onSnapshot,
+        ),
     ) {
         val dbFile = File(context.filesDir, "doomscroll_tracker.db")
         val tzOffsetMin = TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000
@@ -56,6 +63,15 @@ class RustEventDispatcher(
         const val DEFAULT_QUEUE_CAPACITY = 256
         const val SNAPSHOT_FILE_NAME = "rust_tracking_snapshot.json"
         private const val FOREGROUND_POLL_MS = 2_000L
+
+        private fun combineSinks(
+            a: ((KotlinTrackingSnapshot) -> Unit)?,
+            b: ((KotlinTrackingSnapshot) -> Unit)?,
+        ): ((KotlinTrackingSnapshot) -> Unit)? = when {
+            a == null -> b
+            b == null -> a
+            else -> { snapshot -> a(snapshot); b(snapshot) }
+        }
 
         private fun createDebugSnapshotSink(context: Context): (KotlinTrackingSnapshot) -> Unit {
             val file = File(context.cacheDir, SNAPSHOT_FILE_NAME)

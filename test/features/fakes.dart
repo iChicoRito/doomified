@@ -1,6 +1,7 @@
 import 'package:doomscroll_bindings/bindings.dart';
 import 'package:doomscroll_tracker/services/native_bridge.dart';
 import 'package:doomscroll_tracker/services/rust_core_service.dart';
+import 'package:doomscroll_tracker/widgets/formatters.dart';
 
 class FakeNativeBridge implements NativeBridge {
   PermissionStatus permissionStatus = const PermissionStatus(
@@ -368,6 +369,17 @@ class FakeRustCoreService implements RustCoreService {
       apps: settings.apps,
     );
     return saved;
+  }
+
+  /// Defaults to today so the daily streak page stays out of unrelated tests.
+  String? streakCelebratedDay = formatLocalDay(DateTime.now());
+
+  @override
+  Future<String?> getStreakCelebratedDay() async => streakCelebratedDay;
+
+  @override
+  Future<void> setStreakCelebratedDay(String day) async {
+    streakCelebratedDay = day;
   }
 
   @override

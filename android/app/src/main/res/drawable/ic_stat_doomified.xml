@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome status-bar icon: the Doomified ghost silhouette with two eyes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2C7.6,2 4.5,5.3 4.5,9.6L4.5,20.5C4.5,21.3 5.4,21.7 6,21.2L7.6,19.9L9.3,21.3C9.7,21.6 10.2,21.6 10.6,21.3L12,20.1L13.4,21.3C13.8,21.6 14.3,21.6 14.7,21.3L16.4,19.9L18,21.2C18.6,21.7 19.5,21.3 19.5,20.5L19.5,9.6C19.5,5.3 16.4,2 12,2ZM9.5,8.5A1.5,1.5 0,1 0,9.5 11.5A1.5,1.5 0,1 0,9.5 8.5ZM14.5,8.5A1.5,1.5 0,1 0,14.5 11.5A1.5,1.5 0,1 0,14.5 8.5Z" />
+</vector>
